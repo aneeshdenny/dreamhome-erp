@@ -1,0 +1,82 @@
+import { NextResponse } from "next/server";
+import { updateExpense, deleteExpense } from "@/services/expenses/service";
+
+type RouteParams = {
+    params: Promise<{
+        id: string;
+    }>;
+};
+
+export async function PUT(
+    request: Request,
+    { params }: RouteParams
+) {
+    try {
+        const { id } = await params;
+        const body = await request.json();
+
+        if (!body.title || !body.amount) {
+            return NextResponse.json(
+                {
+                    success: false,
+                    message: "Title and amount are required",
+                },
+                {
+                    status: 400,
+                }
+            );
+        }
+
+        const expense = await updateExpense(id, {
+            title: body.title,
+            categoryId: body.categoryId,
+            amount: Number(body.amount),
+            paidAmount: Number(body.paidAmount ?? 0),
+            note: body.note,
+        });
+
+        return NextResponse.json({
+            success: true,
+            data: expense,
+        });
+    } catch (error) {
+        console.error("Expense Update error:", error);
+
+        return NextResponse.json(
+            {
+                success: false,
+                message: "failed to update expense",
+            },
+            {
+                status: 500,
+            }
+        );
+    }
+}
+
+export async function DELETE(
+    request: Request,
+    { params }: RouteParams
+) {
+    try {
+        const { id } = await params;
+        await deleteExpense(id);
+        return NextResponse.json({
+            success: true,
+            message: "Expense deleted successfully",
+        });
+
+    } catch (error) {
+        console.error("Expense delete error", error);
+        const message  = error instanceof Error ? error.message : "Failed to delete expense";
+        return NextResponse.json(
+            {
+                success: false,
+                message,
+            },
+            {
+                status: 400,
+            }
+        );
+    }
+}

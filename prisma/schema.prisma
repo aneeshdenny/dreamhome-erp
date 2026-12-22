@@ -1,0 +1,138 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Project {
+  id String @id @default(cuid())
+  name String
+  description String?
+  budget Float?
+  createdAt DateTime @default(now())
+
+  expenses Expense[]
+  loans Loan[]
+
+  fundingSources FundingSource[]
+}
+
+model Expense {
+  id String @id @default(cuid())
+  title String
+  amount Float
+  paidAmount Float @default(0)
+  dueAmount Float?
+  note String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt @default(now())
+
+  projectId String
+  categoryId String?
+
+  project Project @relation(fields: [projectId], references: [id])
+  category ExpenseCategory? @relation(fields: [categoryId], references: [id])
+
+  contributions Contribution[]
+  payments ExpensePayment[]
+}
+
+model ExpenseCategory {
+  id String @id @default(cuid())
+  name String @unique
+
+  expenses Expense[]
+}
+
+model Person {
+  id String @id @default(cuid())
+  name String
+  contributions Contribution[]
+  loanPayments LoanPayment[]
+}
+
+model Contribution {
+  id String @id @default(cuid())
+  amount Float
+  paidAt DateTime
+
+  expenseId String
+  personId String
+
+  expense Expense @relation(fields: [expenseId], references: [id])
+  person Person @relation(fields: [personId], references: [id])
+}
+
+model Loan {
+  id String @id @default(cuid())
+  title String
+  totalAmount Float
+  interestRate Float?
+  emiAmount Float?
+  createdAt DateTime @default(now())
+
+  projectId String
+
+  project Project @relation(fields: [projectId], references: [id])
+
+  payments LoanPayment[]
+}
+
+model LoanPayment {
+  id String @id @default(cuid())
+  amount Float
+  paidAt DateTime @default(now())
+
+  loanId String
+  personId String
+
+  loan Loan @relation(fields: [loanId], references: [id])
+  person Person @relation(fields: [personId], references: [id])
+}
+
+enum FundingSourceType {
+  HOME_LOAN
+  CONTRIBUTOR
+}
+
+model FundingSource {
+  id        String            @id @default(cuid())
+  name      String
+  type      FundingSourceType
+  isActive  Boolean           @default(true)
+
+  projectId String
+  project   Project           @relation(fields: [projectId], references: [id])
+
+  payments  ExpensePayment[]
+
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@unique([projectId, name])
+}
+
+model ExpensePayment {
+  id              String   @id @default(cuid())
+  amount          Float
+  paidAt          DateTime @default(now())
+  note            String?
+
+  expenseId       String
+  fundingSourceId String
+
+  expense         Expense       @relation(fields: [expenseId], references: [id])
+  fundingSource   FundingSource @relation(fields: [fundingSourceId], references: [id])
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+
