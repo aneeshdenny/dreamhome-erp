@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   House,
+  Workflow,
   ChartPie,
   LayoutDashboard,
   ReceiptText,
@@ -27,6 +28,7 @@ import { AccessForm } from "./access";
 const pages = [
   ["/", "Dashboard", LayoutDashboard],
   ["/planning", "Planning", ChartPie],
+  ["/automation", "Automation", Workflow],
   ["/expenses", "Expenses", ReceiptText],
   ["/construction", "Construction", HardHat],
   ["/funding-sources", "Funding sources", Wallet],
@@ -61,6 +63,7 @@ export function AppHeader({ email, role }: { email: string; role: string }) {
         )}
         <nav aria-label="Main navigation" className="space-y-1">
           {pages.map(([path, name, Icon]) => {
+            if(role==="VIEWER" && path==="/automation") return null;
             if (role !== "ADMIN" && (path === "/admin" || path === "/settings"))
               return null;
             const link = (

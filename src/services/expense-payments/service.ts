@@ -57,6 +57,9 @@ async function changePayment(change: Change) {
     if (change.kind !== "create" && !previous)
       throw new Error("Expense payment not found");
 
+    if(previous && await tx.bankLine.findUnique({where:{expensePaymentId:previous.id}}))
+      throw new Error("Unmatch this payment in Bank reconciliation first.");
+
     // Preserve paid amounts recorded before the payment ledger was introduced.
     const base = expense.paidAmount.minus(previous?.amount ?? 0);
     if (base.lt(0))

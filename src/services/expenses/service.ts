@@ -1,3 +1,4 @@
+import {categoryFor} from "@/services/automation/categories"
 import { prisma } from "@/lib/prisma";
 import { InvalidEntry, D } from "@/services/finance/money";
 import { assignments, expenseRelations, type TrackingInput } from "./tracking";
@@ -18,7 +19,7 @@ export function getExpenses() {
   });
 }
 
-export async function createExpense(input: CreateExpenseInput) {
+export async function createExpense({autoCategory=true,...input}: CreateExpenseInput & {autoCategory?:boolean}) {
   const project = await currentProject();
   if (!project) throw new InvalidEntry("Create a project in Settings first.");
   return prisma.expense.create({
@@ -29,7 +30,7 @@ export async function createExpense(input: CreateExpenseInput) {
       paidAmount: 0,
       dueAmount: input.amount,
       projectId: project.id,
-      categoryId: input.categoryId || null,
+      categoryId: input.categoryId || (autoCategory?await categoryFor(project.id,input.title+" "+(input.note??"")):null),
     },
     include: expenseRelations,
   });
@@ -53,5 +54,8 @@ export async function updateExpense(id: string, input: UpdateExpenseInput) {
 }
 
 export async function deleteExpense(id:string){
+ await prisma.$queryRaw`SELECT id FROM "Expense" WHERE id = ${id} FOR UPDATE`
+ if(await prisma.bankLine.count({where:{expensePayment:{expenseId:id}}}))
+   throw new InvalidEntry("Unmatch the expense payments in Bank reconciliation first.")
  return prisma.expense.update({where:{id,deletedAt:null},data:{deletedAt:new Date()}})
 }

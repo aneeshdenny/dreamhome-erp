@@ -12,6 +12,12 @@ datasource db {
 }
 
 model Project {
+  automation AutomationConfig?
+  recurring RecurringRule[]
+  classification CategoryRule[]
+  bankLines BankLine[]
+  reports ReportFile[]
+  deliveries Delivery[]
   siteLogs SiteLog[]
   sitePhotos SitePhoto[]
   materials Material[]
@@ -36,6 +42,7 @@ model Project {
 }
 
 model Expense {
+  occurrence Occurrence?
   deletedAt DateTime?
   dueDate DateTime? @db.Date
   vendorId String?
@@ -67,6 +74,8 @@ model Expense {
 }
 
 model ExpenseCategory {
+  rules CategoryRule[]
+  recurring RecurringRule[]
   budgets CategoryBudget[]
   id String @id @default(cuid())
   name String @unique
@@ -99,6 +108,7 @@ model Contribution {
 }
 
 model Loan {
+  recurring RecurringRule[]
   disbursed Decimal? @db.Decimal(15, 2)
   sources FundingSource[]
   id String @id @default(cuid())
@@ -116,6 +126,8 @@ model Loan {
 }
 
 model LoanPayment {
+  bankLine BankLine?
+  occurrence Occurrence?
   method PaymentMethod?
   reference String? @db.VarChar(120)
   principal Decimal? @db.Decimal(15, 2)
@@ -157,6 +169,7 @@ model FundingSource {
 }
 
 model ExpensePayment {
+  bankLine BankLine?
   deletedAt DateTime?
   method PaymentMethod?
   reference String? @db.VarChar(120)
@@ -460,4 +473,103 @@ model WagePayment {
   createdAt DateTime @default(now())
   archivedAt DateTime?
   @@index([workerId,date])
+}
+
+model CategoryRule {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields:[projectId], references:[id])
+  categoryId String
+  category ExpenseCategory @relation(fields:[categoryId], references:[id])
+  keyword String
+  @@unique([projectId,keyword])
+}
+
+model RecurringRule {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields:[projectId], references:[id])
+  title String
+  amount Decimal @db.Decimal(15,2)
+  loanId String?
+  loan Loan? @relation(fields:[loanId], references:[id])
+  categoryId String?
+  category ExpenseCategory? @relation(fields:[categoryId], references:[id])
+  weekly Boolean @default(false)
+  active Boolean @default(true)
+  starts DateTime @db.Date
+  ends DateTime? @db.Date
+  nextDate DateTime @db.Date
+  occurrences Occurrence[]
+  @@index([projectId,active,nextDate])
+}
+
+model Occurrence {
+  id String @id @default(cuid())
+  ruleId String
+  rule RecurringRule @relation(fields:[ruleId], references:[id])
+  due DateTime @db.Date
+  expenseId String? @unique
+  expense Expense? @relation(fields:[expenseId], references:[id])
+  paymentId String? @unique
+  payment LoanPayment? @relation(fields:[paymentId], references:[id])
+  skipped Boolean @default(false)
+  @@unique([ruleId,due])
+}
+
+model AutomationConfig {
+  projectId String @id
+  project Project @relation(fields:[projectId], references:[id])
+  reminderEmail String?
+  whatsapp String?
+  leadDays Int @default(3)
+  reportFrequency String?
+  reportFormat String @default("pdf")
+  reportEmail String?
+  checkedAt DateTime?
+}
+
+model ReportFile {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields:[projectId], references:[id])
+  periodStart DateTime @db.Date
+  periodEnd DateTime @db.Date
+  format String
+  createdAt DateTime @default(now())
+  content Bytes
+  @@unique([projectId,periodStart,periodEnd,format])
+}
+
+model Delivery {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields:[projectId], references:[id])
+  job String
+  channel String
+  destination String
+  status String
+  attempts Int @default(0)
+  message String?
+  updatedAt DateTime @updatedAt
+  @@unique([projectId,job,channel])
+}
+
+model BankLine {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields:[projectId], references:[id])
+  account String
+  fingerprint String
+  date DateTime @db.Date
+  description String
+  reference String?
+  amount Decimal @db.Decimal(15,2)
+  ignored Boolean @default(false)
+  expensePaymentId String? @unique
+  expensePayment ExpensePayment? @relation(fields:[expensePaymentId], references:[id])
+  loanPaymentId String? @unique
+  loanPayment LoanPayment? @relation(fields:[loanPaymentId], references:[id])
+  @@unique([projectId,account,fingerprint])
+  @@index([projectId,date])
 }

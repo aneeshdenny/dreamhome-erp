@@ -46,6 +46,7 @@ async function handlePOST(request: Request) {
         const expense = await createExpense({
             title: body.title, vendorId:body.vendorId,stageId:body.stageId,dueDate:body.dueDate,
             categoryId: body.categoryId,
+            autoCategory:body.autoCategory!==false,
             amount,
             note: body.note,
         });

@@ -93,6 +93,58 @@ Before upgrading an existing installation, back up the database, pause writes, r
 
 After a production build, `bash tests/finance.sh` exercises the site workflows alongside the finance and security suites in a disposable PostgreSQL cluster.
 
+## Automation
+
+The **Automation** page uses the earliest project for receipts, bills, EMIs and bank statements. Scheduled reports use the same all-project financial summary as Reports. Editors and admins can scan receipts. Other automation screens, settings, statement lines, delivery history and archived report files require an admin.
+
+### Receipt scanner and categories
+
+Select a PNG, JPEG or PDF up to 5 MiB. The server reads the first PDF page or runs Tesseract locally with a bundled English model. No OCR service key or runtime model download is needed. Keep the project scripts, Node dependencies and language data together in production. Only one scan per server process can run at a time.
+
+Compare the original to the proposed title, total, receipt date and category. Saving creates an unpaid expense with the original attachment. The printed date goes into notes. The accounting date remains the creation date. Use **Read receipt** on a saved attachment to inspect its text without adding a bill.
+
+Add keyword rules under **Receipt scanner**. The longest matching phrase wins, then a category name, then common construction terms such as cement or wiring. Rules apply to scanned text, ordinary expense titles and notes, and new recurring bills. Selecting a category manually takes precedence. Choose **Leave uncategorized** to opt out on an ordinary expense.
+
+### Scheduled tasks
+
+Run `npm start` after building. The production launcher checks tasks at startup and every 15 minutes while running. For development or an external scheduler, run `npm run automate` from the repository root. The web app and scheduler need the same database and server environment. Use the process environment or root `.env` for shared values. Dates use Asia/Kolkata.
+
+- **Recurring bills & EMIs** creates weekly or monthly unpaid expenses and monthly instalments. The first and optional last dates are inclusive. Short months use the last day and preserve the original day for longer months. Each check catches up at most 60 dates per rule. Pause to stop new entries. Resume skips missed dates. Pause and replace a schedule to change the amount.
+- **Loans** lets you associate a new repayment with a due EMI. You can also link an existing equal payment for that loan, unlink it, skip an instalment or reopen it. An EMI schedule never initiates a transfer or reduces principal by itself. Set a last date or pause the schedule when the loan ends.
+- **Reminders** prepares one digest per enabled channel each day from 9 am, including overdue balances and the next 0–30 days. Clear a recipient to stop that channel. Email contains item details. WhatsApp contains the date, count and total. No digest is sent for an empty list.
+- **Scheduled reports** saves a PDF or Excel file for the latest completed Monday–Sunday week or calendar month. The first check after enabling saves the most recent complete period. A file is kept once per period and format. A long outage skips older periods. Download those manually from **Reports**. Leave email blank for local downloads. Choose **Off** to stop new files. Stored files and statement rows are included in database backups.
+
+### Optional delivery setup
+
+Delivery defaults to off. Keep credentials in the server environment, outside Git. Configure the channels you use, confirm each recipient has opted in, and set `AUTOMATION_SEND=1` only when ready to send. Restart the production launcher after environment changes.
+
+| Setting | Purpose |
+| --- | --- |
+| `SMTP_HOST`, `SMTP_FROM` | Mail server and sender address |
+| `SMTP_PORT` | Defaults to 587 with STARTTLS. Use 465 for implicit TLS. Loopback tests support plain SMTP. |
+| `SMTP_USER`, `SMTP_PASSWORD` | Credentials for authenticated SMTP |
+| `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | Twilio credentials |
+| `TWILIO_WHATSAPP_FROM` | WhatsApp sender in international format beginning with +, without a channel prefix |
+| `TWILIO_CONTENT_SID` | Approved WhatsApp content template ID |
+
+Configure a [Twilio content template](https://www.twilio.com/docs/content/send-templates-created-with-the-content-template-builder) with `{{1}}` for the through date, `{{2}}` for the item count and `{{3}}` for the INR total. Enter the recipient with the country code and leading + in **Reminders**.
+
+A provider acceptance appears as **ACCEPTED**. It does not establish that the recipient read the message. Check the provider before retrying a failed attempt or one stuck in **SENDING** for over an hour. A retry queues the current report or today's digest with the current recipient for the next scheduler check. Jobs are claimed once per channel to avoid duplicate sends.
+
+### Bank reconciliation
+
+Import a UTF-8 CSV up to 1 MiB and 1,000 transactions. Use dates in YYYY-MM-DD or DD/MM/YYYY format. Include a description and an optional reference. The following example uses signed amounts. Only negative amounts are imported.
+
+```csv
+date,description,reference,amount
+2026-01-15,Steel supplier,INV-23,-1250.50
+2026-01-15,Deposit,REF-5,5000.00
+```
+
+Alternatively, replace `amount` with `debit` for positive withdrawals and optionally provide a separate `credit` column. Preview totals and samples before import. Reuse the same account label for repeat statements. Identical rows in one file are counted separately, and importing the same statement again skips them. Review overlapping statements if the bank changes a reference or description.
+
+Only unreconciled expense payments and loan repayments with the same amount within seven days are suggested. Matching references rank first. Confirm each link or ignore unrelated entries. Use **Matched** to unmatch before editing or archiving a payment or its expense. Reconciliation leaves ledger balances unchanged.
+
 ## Financial records
 
 ### Expenses and construction
@@ -116,7 +168,7 @@ Run `npx prisma migrate deploy` and `npx prisma generate` before starting the up
 
 ### Integration check
 
-After `npm run build`, run `bash tests/finance.sh` with PostgreSQL tools and OpenSSL on PATH. The test creates a disposable database, upgrades legacy fixtures, and checks the production server on loopback ports 59191 and 3192. It does not seed the configured database.
+After `npm run build`, run `bash tests/finance.sh` with PostgreSQL tools and OpenSSL on PATH. The test creates a disposable database, upgrades legacy fixtures, and checks the production server on loopback ports 59191 and 3192. It does not seed the configured database. Automation checks use local OCR, a loopback SMTP test server and simulated Twilio responses. The suite also restores a backup into a second disposable database.
 
 ### Dashboard and reports
 

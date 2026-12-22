@@ -33,6 +33,7 @@ sql -f prisma/migrations/20261222110000_expense_tracking/migration.sql
 sql -f prisma/migrations/20261222130000_security/migration.sql
 sql -f prisma/migrations/20261222150000_planning/migration.sql
 sql -f prisma/migrations/20261222170000_site/migration.sql
+sql -f prisma/migrations/20261222190000_automation/migration.sql
 export ADMIN_EMAIL=admin@example.test ADMIN_PASSWORD=$(openssl rand -hex 20)
 node_modules/.bin/tsx scripts/create-admin.ts
 node_modules/.bin/next start -H 127.0.0.1 -p 3192 >"$data/server.log" 2>&1 &
@@ -58,6 +59,10 @@ node tests/expenses.mjs || { tail -22 "$data/server.log"; exit 1; }
 node tests/planning.mjs || { tail -25 "$data/server.log"; exit 1; }
 node tests/site.mjs || { tail -32 "$data/server.log"; exit 1; }
 node tests/security.mjs || { tail -22 "$data/server.log"; exit 1; }
+node tests/automation.mjs || { tail -22 "$data/server.log"; exit 1; }
+node_modules/.bin/tsx tests/automation-worker.ts
+node tests/automation-reports.mjs || { tail -22 "$data/server.log"; exit 1; }
+AUTOMATION_SEND=0 node --import tsx scripts/automate.ts
 export BACKUP_DIR="$data/backup-test"
 node scripts/backup.mjs --scheduled
 node scripts/backup.mjs --scheduled
@@ -65,7 +70,7 @@ dumps=("$BACKUP_DIR"/*/*.dump)
 test "${#dumps[@]}" -eq 1
 sql -c 'CREATE DATABASE restored'
 pg_restore -e -h "$data" -p 59191 -U finance_test -d restored "${dumps[0]}"
-for table in Receipt AuditLog Expense AppUser ProjectPlan Settlement ConstructionStage StageUpdate SiteLog SitePhoto Material StockMove Quotation Worker Attendance WagePayment; do
+for table in Receipt AuditLog Expense AppUser ProjectPlan Settlement ConstructionStage StageUpdate SiteLog SitePhoto Material StockMove Quotation Worker Attendance WagePayment CategoryRule RecurringRule Occurrence BankLine AutomationConfig Delivery ReportFile; do
   query="SELECT count(*) FROM \"$table\""
   test "$(sql -Atc "$query")" = "$(psql -XAt -h "$data" -p 59191 -U finance_test -d restored -c "$query")"
 done

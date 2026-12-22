@@ -1,3 +1,4 @@
+import { attachEmi } from "@/services/automation/recurring";
 import { protect } from "@/lib/auth";
 import { paymentInfo } from "@/services/expenses/tracking";
 import { prisma } from "@/lib/prisma";
@@ -136,7 +137,7 @@ async function handlePOST(request: Request) {
       ) {
         throw new InvalidEntry("Choose a payer and a valid date.");
       }
-      return tx.loanPayment.create({
+      const created = await tx.loanPayment.create({
         data: {
           loanId,
           amount: total,
@@ -146,6 +147,9 @@ async function handlePOST(request: Request) {
           ...paymentInfo(body),
         },
       });
+      if (body.occurrenceId)
+        await attachEmi(tx, String(body.occurrenceId), loanId, created.id);
+      return created;
     });
     return Response.json(
       {

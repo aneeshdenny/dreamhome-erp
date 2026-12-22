@@ -60,7 +60,8 @@ export function AddExpenseDialog() {
 
         const payload = {
             title: String(formData.get("title")),
-            categoryId: selectedCategoryId,
+            categoryId: selectedCategoryId==="none"?"":selectedCategoryId,
+            autoCategory:selectedCategoryId!=="none",
             vendorId:formData.get("vendorId"),stageId:formData.get("stageId"),dueDate:formData.get("dueDate"),
             amount: Number(formData.get("amount")),
             note: String(formData.get("note") ?? ""),
@@ -157,14 +158,16 @@ export function AddExpenseDialog() {
                                     return;
                                 }
 
-                                setselectedCategoryId(value);
+                                setselectedCategoryId(value === "auto" ? "" : value);
                             }}
                         >
                             <SelectTrigger>
-                                <SelectValue placeholder="Select Category" />
+                                <SelectValue placeholder="Auto-categorize from title and notes" />
                             </SelectTrigger>
 
                             <SelectContent>
+                                <SelectItem value="auto">Auto-categorize</SelectItem>
+                                <SelectItem value="none">Leave uncategorized</SelectItem>
                                 {categories.map((category) => (
                                     <SelectItem key={category.id} value={category.id}>
                                         {category.name}

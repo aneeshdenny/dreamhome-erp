@@ -32,6 +32,7 @@ for (const path of [
   "/reports",
   "/admin",
   "/construction",
+  "/automation",
   "/funding-sources",
 ]) {
   assert.equal((await check(path, 307)).headers.get("location"), "/login");
@@ -42,6 +43,7 @@ for (const path of [
   "dashboard/summary",
   "planning",
   "site/photos?id=test",
+  "automation/reports?id=test",
   "reports",
   "expenses/one/receipts",
   "funding-sources",
@@ -57,6 +59,12 @@ for (const role of ["VIEWER", "EDITOR"]) {
   const token = await login(email, password);
   await check("/api/expenses", 200, token);
   await check("/admin", 307, token);
+  await check("/automation", role === "VIEWER" ? 307 : 200, token);
+  await check("/automation?view=bank", 307, token);
+  await check("/api/automation", 403, token, "POST", {});
+  await check("/api/automation/bank", 403, token, "POST", {});
+  await check("/api/automation/reports?id=test", 403, token);
+  if (role === "VIEWER") await check("/api/scan", 403, token, "POST", {});
   await check("/planning", 200, token);
   await check("/construction?view=labour", 200, token);
   await check("/api/site/manage", 403, token, "POST", {

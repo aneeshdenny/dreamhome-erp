@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState } from "react";
 import { receiptLimit } from "@/lib/tracking";
 import type { Expense, Receipt } from "./types";
@@ -56,6 +57,7 @@ export function Receipts({
           >
             {file.name} · {Math.ceil(file.size / 1024)} KB
           </a>
+          <Link data-write href={"/automation?receipt="+file.id} className="text-teal-800 underline">Read receipt</Link>
           <button data-admin
             type="button"
             className="text-red-700"

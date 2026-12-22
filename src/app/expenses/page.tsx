@@ -160,6 +160,7 @@ export default async function ExpensesPage({
           >
             Manage vendors, contractors and stages
           </Link>
+          <Link data-write className="text-sm font-medium text-teal-800 underline" href="/automation">Scan receipt</Link>
           <div className="contents" data-write>
             <AddExpenseDialog />
           </div>

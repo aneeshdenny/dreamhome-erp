@@ -6,6 +6,10 @@ import { day, percent, type Report } from "./report";
 import { formatCurrency } from "@/lib/formatters";
 import type { Money } from "./money";
 
+// These exports only need the four bundled Roboto files.
+const allowedFonts = new Set(Object.values(fonts.Roboto));
+pdf.setUrlAccessPolicy(() => false);
+pdf.setLocalAccessPolicy((path) => allowedFonts.has(path));
 pdf.addFonts(fonts);
 
 type Cell = string | Money | null;

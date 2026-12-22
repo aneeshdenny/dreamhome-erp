@@ -48,9 +48,22 @@ export function FinanceForm({
             setMessage(result.message || "Could not save this entry.");
             return;
           }
-          if (!["/api/settings", "/api/planning"].includes(endpoint))
+          if (
+            !["/api/settings", "/api/planning"].includes(endpoint) &&
+            !(
+              endpoint === "/api/automation" &&
+              ["reminders", "reports"].includes(String(data.get("kind")))
+            )
+          )
             form.reset();
-          setMessage("Saved.");
+          if (endpoint === "/api/automation") {
+            const consent = form.elements.namedItem("confirm");
+            if (consent instanceof HTMLInputElement) consent.checked = false;
+            const address = form.elements.namedItem("reportEmail");
+            if (address instanceof HTMLInputElement && !data.get("frequency"))
+              address.value = "";
+          }
+          setMessage(result.message || "Saved.");
           router.refresh();
         } catch {
           setMessage("Could not confirm the save. Refresh before retrying.");

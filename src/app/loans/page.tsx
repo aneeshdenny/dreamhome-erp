@@ -56,7 +56,7 @@ export default async function LoansPage() {
         <Link href="/settings">Open Settings</Link>
       </FinancePage>
     );
-  const [loans, sources, people] = await Promise.all([
+  const [loans, sources, people, openEmis] = await Promise.all([
     loanList(project.id),
     prisma.fundingSource.findMany({
       where: { projectId: project.id, type: "HOME_LOAN", loanId: null },
@@ -65,6 +65,15 @@ export default async function LoansPage() {
       },
     }),
     prisma.person.findMany({ orderBy: { name: "asc" } }),
+    prisma.occurrence.findMany({
+      where: {
+        paymentId: null,
+        skipped: false,
+        rule: { projectId: project.id, loanId: { not: null } },
+      },
+      include: { rule: true },
+      orderBy: { due: "asc" },
+    }),
   ]);
   return (
     <FinancePage
@@ -240,6 +249,24 @@ export default async function LoansPage() {
                 <FinanceForm endpoint="/api/loans" label="Save repayment">
                   {hidden}
                   <input type="hidden" name="kind" value="payment" />
+                  <label className="grid gap-2 text-sm">
+                    Scheduled EMI
+                    <select
+                      className="rounded border p-2"
+                      name="occurrenceId"
+                      defaultValue=""
+                    >
+                      <option value="">Standalone repayment</option>
+                      {openEmis
+                        .filter((e) => e.rule.loanId === loan.id)
+                        .map((e) => (
+                          <option key={e.id} value={e.id}>
+                            {e.due.toISOString().slice(0, 10)} ·{" "}
+                            {money(e.rule.amount)}
+                          </option>
+                        ))}
+                    </select>
+                  </label>
                   <label className="grid gap-2 text-sm">
                     Paid by
                     <select
