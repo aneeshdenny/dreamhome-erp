@@ -10,8 +10,6 @@ import {
 } from "@/components/ui/dialog";
 import { useRouter } from "next/navigation";
 
-import { useEffect, useState } from "react";
-
 import { Badge } from "@/components/ui/badge";
 import { EditFundingSourceDialog } from "./edit-funding-source-dialog";
 
@@ -30,7 +28,7 @@ type FundingSourceDetailsDialogProps = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   fundingSource: FundingSource | null;
-  onFundingSourceUpdated?: React.Dispatch<
+  onFundingSourceUpdated: React.Dispatch<
     React.SetStateAction<FundingSource | null>
     >;
 };
@@ -53,28 +51,22 @@ export function FundingSourceDetailsDialog({
   onFundingSourceUpdated,
 }: FundingSourceDetailsDialogProps) {
     const router = useRouter();
-    const [currentFundingSource, setCurrentFundingSource] = 
-        useState<FundingSource | null>(fundingSource);
-
-    useEffect(() => {
-        setCurrentFundingSource(fundingSource);
-    }, [fundingSource]);
-  if (!currentFundingSource) {
+  if (!fundingSource) {
     return null;
   }
   async function handleToggleStatus() {
-    if(!currentFundingSource) {
+    if(!fundingSource) {
         return;
     }
     const response = await fetch(
-        `/api/funding-sources/${currentFundingSource.id}`,
+        `/api/funding-sources/${fundingSource.id}`,
         {
             method: "PATCH",
             headers: {
                 "Content-Type": "application/json",
             },
             body: JSON.stringify({
-                isActive: !currentFundingSource?.isActive,
+                isActive: !fundingSource?.isActive,
             }),
         }
     );
@@ -85,8 +77,7 @@ export function FundingSourceDetailsDialog({
     }
 
     const result = await response.json();
-    setCurrentFundingSource(result.data);
-    onFundingSourceUpdated?.(result.data);
+    onFundingSourceUpdated(result.data);
 
     router.refresh();
     }
@@ -105,19 +96,19 @@ export function FundingSourceDetailsDialog({
         <div className="space-y-4">
           <div>
             <p className="text-sm text-muted-foreground">Name</p>
-            <p className="font-medium">{currentFundingSource.name}</p>
+            <p className="font-medium">{fundingSource.name}</p>
           </div>
 
           <div>
             <p className="text-sm text-muted-foreground">Type</p>
             <Badge variant="outline">
-              {formatType(currentFundingSource.type)}
+              {formatType(fundingSource.type)}
             </Badge>
           </div>
 
           <div>
             <p className="text-sm text-muted-foreground">Status</p>
-            {currentFundingSource.isActive ? (
+            {fundingSource.isActive ? (
               <Badge>Active</Badge>
             ) : (
               <Badge variant="secondary">Inactive</Badge>
@@ -129,26 +120,25 @@ export function FundingSourceDetailsDialog({
                 Payment Count
             </p>
             <p className="font-medium">
-                {currentFundingSource.payments?.length ?? 0}
+                {fundingSource.payments?.length ?? 0}
             </p>
           </div>
 
           <div className="border-t pt-4 space-y-2 text-sm text-muted-foreground">
-            <div>Created On: {formatDate(currentFundingSource.createdAt)}</div>
-            <div>Last Updated: {formatDate(currentFundingSource.updatedAt)}</div>
+            <div>Created On: {formatDate(fundingSource.createdAt)}</div>
+            <div>Last Updated: {formatDate(fundingSource.updatedAt)}</div>
           </div>
 
           <div className="flex justify-end gap-2 border-t pt-4">
             <EditFundingSourceDialog
-                fundingSource={currentFundingSource}
+                fundingSource={fundingSource}
                 onUpdated={(updatedFundingSource) => {
-                    setCurrentFundingSource(updatedFundingSource);
-                    onFundingSourceUpdated?.(updatedFundingSource);
+                    onFundingSourceUpdated(updatedFundingSource);
                 }}
             />
 
             <Button variant="secondary" onClick={handleToggleStatus}>
-                {currentFundingSource.isActive ? "Deactivate" : "Activate"}
+                {fundingSource.isActive ? "Deactivate" : "Activate"}
             </Button>
           </div>
         </div>

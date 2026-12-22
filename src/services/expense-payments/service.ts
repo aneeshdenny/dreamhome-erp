@@ -157,13 +157,13 @@ export async function createExpensePayment(
         });
 
         const alreadyPaid = existingPayments._sum.amount ?? 0;
-        const remainigDue = expense.amount - alreadyPaid;
+        const remainingDue = expense.amount - alreadyPaid;
 
-        if (input.amount > remainigDue) {
-            throw new Error(`Payment amount exceeds the remainig due amount of ₹${recalculateExpense}`);
+        if (input.amount > remainingDue) {
+            throw new Error(`Payment amount exceeds the remaining due amount of ₹${remainingDue}`);
         }
 
-        const payment = await tx.expensePayment.create({
+        await tx.expensePayment.create({
             data: {
                 expenseId: input.expenseId,
                 fundingSourceId: input.fundingSourceId,

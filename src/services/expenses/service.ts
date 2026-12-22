@@ -54,8 +54,6 @@ export async function createExpense(input: CreateExpenseInput) {
         throw new Error("No project found. Please create a project first.");
     }
 
-    const dueAmount = input.amount - input.paidAmount;
-
     return prisma.expense.create({
         data: {
             title: input.title,

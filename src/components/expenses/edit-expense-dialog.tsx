@@ -16,7 +16,6 @@ import {
     DialogTitle,
     DialogTrigger,
 } from "@/components/ui/dialog";
-import { title } from "process";
 
 import {
     Select,
@@ -25,7 +24,6 @@ import {
     SelectTrigger,
     SelectValue,
 } from "@/components/ui/select";
-import { Edit } from "lucide-react";
 
 type ExpenseCategory = {
     id: string;

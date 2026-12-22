@@ -12,19 +12,12 @@ import {
 } from "@/components/ui/table";
 
 import { ExpenseDetailsDialog } from "@/components/expenses/expense-details-dialog";
+import { formatCurrency } from "@/lib/formatters";
 import type { Expense } from "./types";
 
 type ExpensesTableProps = {
   expenses: Expense[];
 };
-
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
 
 export function ExpensesTable({ expenses }: ExpensesTableProps) {
   const [selectedExpense, setSelectedExpense] = useState<Expense | null>(null);
