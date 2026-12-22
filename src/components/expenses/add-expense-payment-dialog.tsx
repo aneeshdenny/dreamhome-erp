@@ -29,6 +29,7 @@ type FundingSource = {
   id: string;
   name: string;
   type: string;
+  loanId?: string | null;
   isActive: boolean;
 };
 
@@ -89,7 +90,7 @@ export function AddExpensePaymentDialog({
       const result = await response.json();
 
       const activeSources = result.data.filter(
-        (source: FundingSource) => source.isActive
+        (source: FundingSource) => source.isActive && (source.type !== "HOME_LOAN" || source.loanId)
       );
 
       setFundingSources(activeSources);

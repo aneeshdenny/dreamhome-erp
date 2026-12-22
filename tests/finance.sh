@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Run from the project root after npm run build. Uses a fresh local PostgreSQL cluster.
+set -euo pipefail
+data=$(mktemp -d /tmp/dreamhome-finance.XXXXXXXX)
+export PGPASSWORD=$(openssl rand -hex 24)
+initdb -D "$data" -U finance_test --auth-host=scram-sha-256 --auth-local=trust --pwfile=<(echo "$PGPASSWORD") >/dev/null
+pg_ctl -D "$data" -o "-p 59191 -k $data -h 127.0.0.1" -l "$data/log" start
+cleanup() {
+  if [[ -n "${pid:-}" ]]; then kill "$pid" 2>/dev/null || true; fi
+  pg_ctl -D "$data" stop
+  if [[ "$data" == /tmp/dreamhome-finance.* ]]; then rm -rf -- "$data"; fi
+}
+trap cleanup EXIT
+export DATABASE_URL="postgresql://finance_test:$PGPASSWORD@127.0.0.1:59191/postgres"
+sql() { psql -Xq -h "$data" -p 59191 -U finance_test -d postgres -v ON_ERROR_STOP=1 "$@"; }
+for file in prisma/migrations/20260*/migration.sql; do sql -f "$file"; done
+sql <<'SQL'
+INSERT INTO "Project" (id,name,budget) VALUES ('home','Demo',5000.25);
+INSERT INTO "Person" VALUES ('alex','Alex');
+INSERT INTO "Loan" (id,title,"totalAmount","projectId") VALUES ('loan','Mortgage',2500,'home');
+INSERT INTO "LoanPayment" (id,amount,"loanId","personId") VALUES ('old',125,'loan','alex');
+INSERT INTO "Expense" (id,title,amount,"paidAmount","projectId") VALUES
+ ('one','Foundation',2000,150.30,'home'),('two','Roof',2000,0,'home');
+INSERT INTO "Contribution" VALUES ('c1',100.10,now(),'one','alex'),('c2',50.20,now(),'one','alex');
+INSERT INTO "FundingSource" (id,name,type,"projectId","updatedAt") VALUES
+ ('family','Alex','CONTRIBUTOR','home',now()),('bank','Bank','HOME_LOAN','home',now());
+INSERT INTO "ExpensePayment" (id,amount,"expenseId","fundingSourceId","updatedAt")
+ VALUES ('direct',100.10,'one','family',now());
+SQL
+sql -f prisma/migrations/20261222090000_finance_precision/migration.sql
+node_modules/.bin/next start -H 127.0.0.1 -p 3192 >"$data/server.log" 2>&1 &
+pid=$!
+for i in {1..50}; do
+  kill -0 "$pid"
+  if grep -q 'Ready in' "$data/server.log"; then break; fi
+  sleep .2
+done
+grep -q 'Ready in' "$data/server.log"
+node tests/finance.mjs || { tail -30 "$data/server.log"; exit 1; }

@@ -15,7 +15,7 @@ model Project {
   id String @id @default(cuid())
   name String
   description String?
-  budget Float?
+  budget Decimal? @db.Decimal(15, 2)
   createdAt DateTime @default(now())
 
   expenses Expense[]
@@ -27,9 +27,9 @@ model Project {
 model Expense {
   id String @id @default(cuid())
   title String
-  amount Float
-  paidAmount Float @default(0)
-  dueAmount Float?
+  amount Decimal @db.Decimal(15, 2)
+  paidAmount Decimal @default(0) @db.Decimal(15, 2)
+  dueAmount Decimal? @db.Decimal(15, 2)
   note String?
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt @default(now())
@@ -56,11 +56,13 @@ model Person {
   name String
   contributions Contribution[]
   loanPayments LoanPayment[]
+  sources FundingSource[]
 }
 
 model Contribution {
+  reconciledPaymentId String? @unique
   id String @id @default(cuid())
-  amount Float
+  amount Decimal @db.Decimal(15, 2)
   paidAt DateTime
 
   expenseId String
@@ -71,11 +73,13 @@ model Contribution {
 }
 
 model Loan {
+  disbursed Decimal? @db.Decimal(15, 2)
+  sources FundingSource[]
   id String @id @default(cuid())
   title String
-  totalAmount Float
-  interestRate Float?
-  emiAmount Float?
+  totalAmount Decimal @db.Decimal(15, 2)
+  interestRate Decimal? @db.Decimal(9, 5)
+  emiAmount Decimal? @db.Decimal(15, 2)
   createdAt DateTime @default(now())
 
   projectId String
@@ -86,8 +90,9 @@ model Loan {
 }
 
 model LoanPayment {
+  principal Decimal? @db.Decimal(15, 2)
   id String @id @default(cuid())
-  amount Float
+  amount Decimal @db.Decimal(15, 2)
   paidAt DateTime @default(now())
 
   loanId String
@@ -103,6 +108,10 @@ enum FundingSourceType {
 }
 
 model FundingSource {
+  loanId String?
+  loan Loan? @relation(fields: [loanId], references: [id], onDelete: Restrict)
+  personId String?
+  person Person? @relation(fields: [personId], references: [id], onDelete: Restrict)
   id        String            @id @default(cuid())
   name      String
   type      FundingSourceType
@@ -120,8 +129,9 @@ model FundingSource {
 }
 
 model ExpensePayment {
+  predatesReconciliation Boolean @default(false)
   id              String   @id @default(cuid())
-  amount          Float
+  amount          Decimal @db.Decimal(15, 2)
   paidAt          DateTime @default(now())
   note            String?
 

@@ -63,7 +63,7 @@ export default async function Home() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Total Loans</CardTitle>
+            <CardTitle>Sanctioned loans</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold">
@@ -74,7 +74,7 @@ export default async function Home() {
 
         <Card>
           <CardHeader>
-            <CardTitle>Contributions</CardTitle>
+            <CardTitle>Contributions incl. EMIs</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold">
@@ -82,6 +82,10 @@ export default async function Home() {
             </p>
           </CardContent>
         </Card>
+      </div>
+      <div className="mt-6 rounded-lg border bg-white p-4">
+        Outstanding principal · {summary.outstandingPrincipal === null ? "Confirm loan disbursements and EMI splits" : formatCurrency(summary.outstandingPrincipal)}
+        {summary.pendingMatches > 0 && <p>{summary.pendingMatches} possible duplicate contributions excluded pending review.</p>}
       </div>
       <Card className="mt-8">
         <CardHeader>

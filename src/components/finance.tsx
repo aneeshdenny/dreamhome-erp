@@ -1,3 +1,4 @@
+import type { Money } from "@/services/finance/money";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCurrency } from "@/lib/formatters";
 import type { ReactNode } from "react";
@@ -19,10 +20,10 @@ export function Panel({ title, children }: { title: string; children: ReactNode 
     <CardContent className="space-y-4">{children}</CardContent></Card>;
 }
 
-export function Totals({ values }: { values: Record<string, number> }) {
+export function Totals({ values }: { values: Record<string, number | Money | null> }) {
   return <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
     {Object.entries(values).map(([label, amount]) =>
-      <Panel key={label} title={label}><p className="text-2xl font-semibold tabular-nums">{formatCurrency(amount)}</p></Panel>)}
+      <Panel key={label} title={label}><p className="text-2xl font-semibold tabular-nums">{amount===null?"Pending":formatCurrency(amount)}</p></Panel>)}
   </div>;
 }
 

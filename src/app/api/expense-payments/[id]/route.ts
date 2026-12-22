@@ -1,3 +1,4 @@
+import { plain } from "@/services/finance/money";
 import { NextRequest, NextResponse } from "next/server";
 
 import { deleteExpensePayment, updateExpensePayment } from "@/services/expense-payments/service";
@@ -51,7 +52,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
 
         return NextResponse.json({
             success: true,
-            data: updatedExpense,
+            data: plain(updatedExpense),
         });
     } catch (error) {
         const message = error instanceof Error ? error.message : "Failed to update payment";
@@ -78,7 +79,7 @@ export async function DELETE(
         const updatedExpense = await deleteExpensePayment(id);
         return NextResponse.json({
             success: true,
-            data: updatedExpense,
+            data: plain(updatedExpense),
         });
     } catch (error) {
         const message = error instanceof Error ? error.message : "Failed to delete payment";

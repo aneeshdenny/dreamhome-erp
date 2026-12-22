@@ -1,3 +1,4 @@
+import { plain } from "@/services/finance/money";
 import { NextResponse } from "next/server";
 import { createExpense, getExpenses } from "@/services/expenses/service";
 
@@ -7,7 +8,7 @@ export async function GET() {
 
         return NextResponse.json({
             success: true,
-            data: expenses,
+            data: plain(expenses),
         });
     } catch (error) {
         console.error("Expenses fetch error:", error);
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
         const body =await request.json();
 
         const amount = Number(body.amount);
-        if (typeof body.title !== "string" || !body.title.trim() || !Number.isSafeInteger(Math.round(amount * 100)) ||
+        if (typeof body.title !== "string" || !body.title.trim() || amount >= 1e13 || !Number.isSafeInteger(Math.round(amount * 100)) ||
             amount <= 0 || Math.round(amount * 100) / 100 !== amount) {
             return NextResponse.json({
                 success: false,
@@ -50,7 +51,7 @@ export async function POST(request: Request) {
         return NextResponse.json(
             {
                 success: true,
-                data: expense,
+                data: plain(expense),
             },
             {
                 status: 201,

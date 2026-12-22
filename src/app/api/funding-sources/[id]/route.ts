@@ -1,3 +1,5 @@
+import { plain } from "@/services/finance/money";
+import { failure, InvalidEntry } from "@/services/finance/money";
 import { NextResponse } from "next/server";
 import { 
     updateFundingSource,
@@ -19,9 +21,10 @@ export async function PUT(
 
         return NextResponse.json({
             success: true,
-            data: fundingSource,
+            data: plain(fundingSource),
         });
     } catch (error) {
+        if (error instanceof InvalidEntry) return failure(error);
         console.error("Funding source update error:", error);
 
         return NextResponse.json(
@@ -51,7 +54,7 @@ export async function PATCH(
 
         return NextResponse.json({
             success: true,
-            data: fundingSource,
+            data: plain(fundingSource),
         });
     } catch (error) {
         console.error("Funding source status update error:", error);

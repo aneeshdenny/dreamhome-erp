@@ -1,11 +1,13 @@
+import { amount, failure } from "@/services/finance/money";
 import { prisma } from "@/lib/prisma";
 import { currentProject } from "@/services/finance/service";
 
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   const name = typeof body?.name === "string" ? body.name.trim() : "";
-  const budget = body?.budget === "" ? null : Number(body?.budget);
-  if (!name || (budget !== null && (!Number.isFinite(budget) || budget < 0))) {
+  let budget;
+  try { budget = body?.budget === "" ? null : amount(body?.budget,true); } catch(error) {return failure(error); }
+  if (!name) {
     return Response.json({ message: "Enter a project name and a valid budget." }, { status: 400 });
   }
   const project = await currentProject();

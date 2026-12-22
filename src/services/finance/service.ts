@@ -1,45 +1,97 @@
 import { prisma } from "@/lib/prisma";
+import { D, sum } from "./money";
+import { balances, loanList } from "./loans";
 
 export function currentProject() {
   return prisma.project.findFirst({ orderBy: { createdAt: "asc" } });
 }
 
 export async function contributionLedger() {
-  const [legacy, payments] = await prisma.$transaction([
-    prisma.contribution.findMany({
-      include: { person: true, expense: { select: { title: true } } },
-    }),
-    prisma.expensePayment.findMany({
-      where: { fundingSource: { type: "CONTRIBUTOR" } },
-      include: { fundingSource: true, expense: { select: { title: true } } },
-    }),
-  ]);
-  return [
-    ...legacy.map(row => ({
-      id: "legacy-" + row.id, name: row.person.name, expense: row.expense.title,
-      amount: row.amount, date: row.paidAt, legacy: true,
+  const [legacy, payments, repayments] = await prisma.$transaction(
+    [
+      prisma.contribution.findMany({
+        include: {
+          person: true,
+          expense: {
+            include: { payments: { include: { fundingSource: true } } },
+          },
+        },
+      }),
+      prisma.expensePayment.findMany({
+        where: { fundingSource: { type: "CONTRIBUTOR" } },
+        include: {
+          fundingSource: { include: { person: true } },
+          expense: { select: { title: true } },
+        },
+      }),
+      prisma.loanPayment.findMany({ include: { person: true, loan: true } }),
+    ],
+    { isolationLevel: "RepeatableRead" },
+  );
+  const claimed = new Set(legacy.map((c) => c.reconciledPaymentId));
+  const pending = legacy
+    .filter((c) => !c.reconciledPaymentId)
+    .map((c) => ({
+      ...c,
+      matches: c.expense.payments.filter(
+        (p) =>
+          p.predatesReconciliation &&
+          !claimed.has(p.id) &&
+          p.fundingSource.personId === c.personId &&
+          p.amount.eq(c.amount),
+      ),
+    }));
+  const rows = [
+    ...pending
+      .filter((c) => !c.matches.length)
+      .map((c) => ({
+        id: "legacy-" + c.id,
+        person: c.person,
+        description: c.expense.title,
+        amount: c.amount,
+        date: c.paidAt,
+        kind: "Legacy",
+      })),
+    ...payments.map((p) => ({
+      id: p.id,
+      person: p.fundingSource.person ?? {
+        id: p.fundingSourceId,
+        name: p.fundingSource.name,
+      },
+      description: p.expense.title,
+      amount: p.amount,
+      date: p.paidAt,
+      kind: "Direct",
     })),
-    ...payments.map(row => ({
-      id: row.id, name: row.fundingSource.name, expense: row.expense.title,
-      amount: row.amount, date: row.paidAt, legacy: false,
+    ...repayments.map((p) => ({
+      id: "emi-" + p.id,
+      person: p.person,
+      description: p.loan.title,
+      amount: p.amount,
+      date: p.paidAt,
+      kind: "EMI",
     })),
   ].sort((a, b) => b.date.getTime() - a.date.getTime());
+  return { rows, pending, total: sum(rows) };
 }
 
 export async function summary() {
-  const [projects, expenses, loans, legacy, payments] = await prisma.$transaction([
+  const [projects, expenses, loans, ledger] = await Promise.all([
     prisma.project.aggregate({ _sum: { budget: true } }),
     prisma.expense.aggregate({ _sum: { amount: true } }),
-    prisma.loan.aggregate({ _sum: { totalAmount: true } }),
-    prisma.contribution.aggregate({ _sum: { amount: true } }),
-    prisma.expensePayment.aggregate({
-      where: { fundingSource: { type: "CONTRIBUTOR" } }, _sum: { amount: true },
-    }),
+    loanList(),
+    contributionLedger(),
   ]);
+  const values = loans.map(balances);
+  const complete = values.every((b) => b.outstanding !== null);
   return {
-    totalBudget: projects._sum.budget ?? 0,
-    totalExpenses: expenses._sum.amount ?? 0,
-    totalLoans: loans._sum.totalAmount ?? 0,
-    totalContributions: (legacy._sum.amount ?? 0) + (payments._sum.amount ?? 0),
+    totalBudget: projects._sum.budget ?? new D(0),
+    totalExpenses: expenses._sum.amount ?? new D(0),
+    totalLoans: loans.reduce((s, l) => s.plus(l.totalAmount), new D(0)),
+    totalContributions: ledger.total,
+    outstandingPrincipal: complete
+      ? values.reduce((s, b) => s.plus(b.outstanding!), new D(0))
+      : null,
+    pendingMatches: ledger.pending.filter((c) => c.matches.length).length,
   };
 }

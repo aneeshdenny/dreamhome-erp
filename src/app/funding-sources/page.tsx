@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { plain } from "@/services/finance/money";
 import { getFundingSources } from "@/services/funding-sources/service";
 import { FundingSourcesTable } from "@/components/funding-sources/funding-sources-table";
 import { AddFundingSourceDialog } from "@/components/funding-sources/add-funding-source-dialog";
@@ -56,7 +58,8 @@ export default async function FundingSourcesPage() {
         </div>
       </div>
 
-      <FundingSourcesTable fundingSources={fundingSources} />
+      <p className="text-sm">Link home loan sources in <Link href="/loans" className="underline">Loans</Link> before recording payments. Contributor labels can change without changing the underlying payer.</p>
+      <FundingSourcesTable fundingSources={plain(fundingSources)} />
     </div>
   );
 }

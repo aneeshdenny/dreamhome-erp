@@ -1,3 +1,4 @@
+import { plain } from "@/services/finance/money";
 import {
     Card,
     CardContent,
@@ -37,7 +38,7 @@ export default async function ExpensesPage() {
                 </CardHeader>
 
                 <CardContent>
-                    <ExpensesTable expenses={expenses} />
+                    <ExpensesTable expenses={plain(expenses)} />
                 </CardContent>
             </Card>
         </div>

@@ -25,8 +25,19 @@ Use Node.js 22.12 or later in the 22.x series, npm, and a dedicated PostgreSQL d
 
 ## Financial records
 
-- Contributions groups payments from contributor funding sources by name and includes older contribution records. Record each payment only once. A home loan funding source is excluded from family contributions.
-- Loans tracks principal, rate, EMI and payments by payer. Total repayments include any interest paid and do not determine outstanding principal. Loan records are separate from funding sources.
+### Loans and family contributions
+
+1. Before upgrading an existing installation, back up PostgreSQL and pause writes. Run `npx prisma migrate deploy`, `npx prisma generate` and rebuild before resuming. Money columns convert to decimal rupees with two places. Check the rounded balances against your records.
+2. In Loans, record the sanctioned amount and cumulative disbursement. For existing loans, confirm the disbursement first. Link each home loan funding source to its loan. Linking counts the source’s existing payments against available funds. A linked source cannot be reassigned.
+3. Choose the payer for each EMI and enter the interest from the lender statement, including zero for a principal-only payment. Principal equals the repayment less interest. Allocate older payments before entering new ones. Outstanding principal stays pending until the disbursement and earlier splits are known.
+4. Available funds equal disbursements less loan-funded expenses. Repayments reduce outstanding principal without replenishing available funds. Contribution totals include direct spending and the full EMI, excluding purchases made with borrowed funds.
+5. Contributions shows legacy entries alongside current payments. Each legacy entry can be imported once. Importing uses recorded paid balances first. If the same person, expense and amount appear on a pre-upgrade payment, the legacy entry is held out of totals pending review. Confirm the matching payment or import it as distinct. Original legacy rows remain for reference.
+6. Contributor funding sources reuse a unique case-insensitive name match at creation. Use distinct names for different people. Renaming a funding source changes its label only. A source with payments cannot change type.
+
+### Integration check
+
+After `npm run build`, run `bash tests/finance.sh` with PostgreSQL tools and OpenSSL on PATH. The test creates a disposable database, upgrades legacy fixtures, and checks the production server on loopback ports 59191 and 3192. It does not seed the configured database.
+
 - Reports shows budget remaining after all expenses, unpaid balances, category totals and payments linked to funding sources.
 - Settings, loan entry and new expenses use the earliest project. Dashboard and reports summarize all projects. Use a single project per database for consistent reporting.
 

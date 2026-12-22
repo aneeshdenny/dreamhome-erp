@@ -12,7 +12,7 @@ export default async function SettingsPage() {
       <FinanceForm key={project?.id} endpoint="/api/settings" label="Save project">
         <input type="hidden" name="id" value={project?.id ?? ""} />
         <Field label="Project name" name="name" required defaultValue={project?.name} />
-        <Field label="Budget (₹)" type="number" min="0" step="0.01" name="budget" defaultValue={project?.budget ?? ""} />
+        <Field label="Budget (₹)" type="number" min="0" step="0.01" name="budget" defaultValue={project?.budget?.toString() ?? ""} />
         <Field label="Description" name="description" defaultValue={project?.description ?? ""} />
       </FinanceForm>
     </Panel>

@@ -68,7 +68,7 @@ export function EditFundingSourceDialog({
     );
 
     if (!response.ok) {
-      alert("Failed to update funding source");
+      alert((await response.json()).message || "Failed to update funding source");
       return;
     }
 

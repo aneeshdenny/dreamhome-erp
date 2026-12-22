@@ -1,3 +1,4 @@
+import { plain } from "@/services/finance/money";
 import { NextResponse } from "next/server";
 import { updateExpense, deleteExpense } from "@/services/expenses/service";
 
@@ -16,7 +17,7 @@ export async function PUT(
         const body = await request.json();
 
         const amount = Number(body.amount);
-        if (typeof body.title !== "string" || !body.title.trim() || !Number.isSafeInteger(Math.round(amount * 100)) ||
+        if (typeof body.title !== "string" || !body.title.trim() || amount >= 1e13 || !Number.isSafeInteger(Math.round(amount * 100)) ||
             amount <= 0 || Math.round(amount * 100) / 100 !== amount) {
             return NextResponse.json(
                 {
@@ -38,7 +39,7 @@ export async function PUT(
 
         return NextResponse.json({
             success: true,
-            data: expense,
+            data: plain(expense),
         });
     } catch (error) {
         console.error("Expense Update error:", error);

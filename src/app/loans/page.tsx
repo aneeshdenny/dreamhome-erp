@@ -1,45 +1,245 @@
-import { Field, FinancePage, Ledger, Panel } from "@/components/finance";
+import {
+  Field,
+  FinancePage,
+  Ledger,
+  Panel,
+  Totals,
+} from "@/components/finance";
 import { FinanceForm } from "@/components/finance-form";
 import { formatCurrency as money } from "@/lib/formatters";
 import { prisma } from "@/lib/prisma";
 import { currentProject } from "@/services/finance/service";
+import { balances, loanList } from "@/services/finance/loans";
+import { sum, type Money } from "@/services/finance/money";
 import Link from "next/link";
 
 export const dynamic = "force-dynamic";
 
+function Cash({
+  label,
+  name,
+  zero = false,
+  required = true,
+  value,
+}: {
+  label: string;
+  name: string;
+  zero?: boolean;
+  required?: boolean;
+  value?: Money | null;
+}) {
+  return (
+    <Field
+      label={label + " (₹)"}
+      name={name}
+      type="number"
+      step="0.01"
+      min={zero ? "0" : "0.01"}
+      required={required}
+      defaultValue={value?.toString()}
+    />
+  );
+}
+
+function Interest() {
+  return <Cash name="interest" label="Interest per lender statement" zero />;
+}
+
 export default async function LoansPage() {
   const project = await currentProject();
-  const loans = project ? await prisma.loan.findMany({
-    where: { projectId: project.id }, orderBy: { createdAt: "desc" },
-    include: { payments: { include: { person: true }, orderBy: { paidAt: "desc" } } },
-  }) : [];
-  return <FinancePage title="Loans" intro="Track borrowing and repayments separately from expenses funded by a loan.">
-    {!project ? <Link href="/settings" className="underline">Create a project in Settings to get started</Link> : <>
+  if (!project)
+    return (
+      <FinancePage title="Loans" intro="Set up your project first.">
+        <Link href="/settings">Open Settings</Link>
+      </FinancePage>
+    );
+  const [loans, sources, people] = await Promise.all([
+    loanList(project.id),
+    prisma.fundingSource.findMany({
+      where: { projectId: project.id, type: "HOME_LOAN", loanId: null },
+      include: { payments: true },
+    }),
+    prisma.person.findMany({ orderBy: { name: "asc" } }),
+  ]);
+  return (
+    <FinancePage
+      title="Loans"
+      intro="Enter cumulative disbursements and use the interest portion from each lender statement."
+    >
       <Panel title="New loan">
         <FinanceForm endpoint="/api/loans" label="Add loan">
           <input type="hidden" name="kind" value="loan" />
           <Field label="Loan name" name="title" required />
-          <Field label="Principal (₹)" name="amount" type="number" step="0.01" min="0.01" required />
-          <Field label="Annual interest (%)" name="rate" type="number" step="0.01" min="0" />
-          <Field label="Monthly EMI (₹)" name="emi" type="number" step="0.01" min="0.01" />
+          <Cash label="Sanctioned limit" name="amount" />
+          <Cash label="Already disbursed" name="disbursed" zero />
+          <Field
+            label="Annual interest (%)"
+            name="rate"
+            type="number"
+            step="0.00001"
+            min="0"
+          />
+          <Cash label="Monthly EMI" name="emi" required={false} />
         </FinanceForm>
       </Panel>
-      {loans.length === 0 && <p>No loans recorded yet.</p>}
-      {loans.map(loan => <Panel key={loan.id} title={loan.title}>
-        <p className="text-sm">Principal {money(loan.totalAmount)} · Rate {loan.interestRate === null ? "—" : loan.interestRate + "%"} · EMI {loan.emiAmount === null ? "—" : money(loan.emiAmount)} · Total repayments {money(loan.payments.reduce((s,p) => s + p.amount,0))}</p>
-        <Ledger labels={["Date","Paid by","Payment"]} rows={loan.payments.map(p => ({
-          id:p.id, cells:[p.paidAt.toLocaleDateString("en-IN",{timeZone:"UTC"}),p.person.name,money(p.amount)]
-        }))} />
-        <details><summary className="mb-3 cursor-pointer text-sm font-medium">Record repayment</summary>
-          <FinanceForm endpoint="/api/loans" label="Save repayment">
-            <input type="hidden" name="kind" value="payment" />
-            <input type="hidden" name="loanId" value={loan.id} />
-            <Field label="Paid by" name="payer" required />
-            <Field label="Payment date" name="date" type="date" required />
-            <Field label="Amount (₹)" name="amount" type="number" min="0.01" step="0.01" required />
-          </FinanceForm>
-        </details>
-      </Panel>)}
-    </>}
-  </FinancePage>;
+      <p className="text-sm">
+        Create home loan sources and contributors in{" "}
+        <Link className="underline" href="/funding-sources">
+          Funding Sources
+        </Link>
+        . Linking assigns the source’s entire payment history to one loan.
+      </p>
+      {loans.map((loan) => {
+        const b = balances(loan);
+        const hidden = <input type="hidden" name="loanId" value={loan.id} />;
+        return (
+          <Panel key={loan.id} title={loan.title}>
+            <p className="text-sm">
+              Annual rate{" "}
+              {loan.interestRate ? loan.interestRate.toString() + "%" : "—"} ·
+              EMI {loan.emiAmount ? money(loan.emiAmount) : "—"} · Sources{" "}
+              {loan.sources.map((s) => s.name).join(", ") || "none linked"}
+            </p>
+            <Totals
+              values={{
+                Sanctioned: loan.totalAmount,
+                Disbursed: loan.disbursed,
+                "Used for expenses": b.used,
+                "Available funds": b.available,
+                "Principal repaid": b.pending ? null : b.principal,
+                "Interest paid": b.interest,
+                "Outstanding principal": b.outstanding,
+                "Total repayments": b.paid,
+              }}
+            />
+            <details>
+              <summary className="cursor-pointer mb-3">
+                {loan.disbursed
+                  ? "Update cumulative disbursement"
+                  : "Confirm disbursement to calculate balances"}
+              </summary>
+              <FinanceForm endpoint="/api/loans" label="Save disbursement">
+                {hidden}
+                <input type="hidden" name="kind" value="disburse" />
+                <Cash
+                  name="disbursed"
+                  label="Total received to date"
+                  zero
+                  value={loan.disbursed}
+                />
+              </FinanceForm>
+            </details>
+            {loan.disbursed && sources.length > 0 && (
+              <FinanceForm endpoint="/api/loans" label="Link source">
+                {hidden}
+                <input type="hidden" name="kind" value="link" />
+                <label className="grid gap-2 text-sm">
+                  Unlinked source and prior spending
+                  <select
+                    name="sourceId"
+                    required
+                    className="rounded border p-2"
+                    defaultValue=""
+                  >
+                    <option value="" disabled>
+                      Select a source
+                    </option>
+                    {sources.map((s) => (
+                      <option key={s.id} value={s.id}>
+                        {s.name} · {money(sum(s.payments))}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </FinanceForm>
+            )}
+            <Ledger
+              labels={[
+                "Paid on",
+                "Contributor",
+                "Principal",
+                "Interest",
+                "Repayment",
+              ]}
+              rows={loan.payments.map((p) => ({
+                id: p.id,
+                cells: [
+                  p.paidAt.toLocaleDateString("en-IN", { timeZone: "UTC" }),
+                  p.person.name,
+                  p.principal ? money(p.principal) : "Pending",
+                  p.principal ? money(p.amount.minus(p.principal)) : "Pending",
+                  money(p.amount),
+                ],
+              }))}
+            />
+            {loan.disbursed &&
+              loan.payments
+                .filter((p) => !p.principal)
+                .map((p) => (
+                  <FinanceForm
+                    key={p.id}
+                    endpoint="/api/loans"
+                    label="Allocate payment"
+                  >
+                    {hidden}
+                    <input type="hidden" name="kind" value="split" />
+                    <input type="hidden" name="paymentId" value={p.id} />
+                    <p>
+                      {p.person.name} · {p.paidAt.toISOString().slice(0, 10)} ·{" "}
+                      {money(p.amount)}
+                    </p>
+                    <Interest />
+                  </FinanceForm>
+                ))}
+            {loan.disbursed && !b.pending && (
+              <details>
+                <summary className="mb-3 cursor-pointer">
+                  Record repayment
+                </summary>
+                <FinanceForm endpoint="/api/loans" label="Save repayment">
+                  {hidden}
+                  <input type="hidden" name="kind" value="payment" />
+                  <label className="grid gap-2 text-sm">
+                    Paid by
+                    <select
+                      name="personId"
+                      className="rounded border p-2"
+                      required
+                      defaultValue=""
+                    >
+                      <option disabled value="">
+                        Select contributor
+                      </option>
+                      {people.map((p) => (
+                        <option key={p.id} value={p.id}>
+                          {p.name}
+                          {people.some(
+                            (o) => o.id !== p.id && o.name === p.name,
+                          )
+                            ? " · " + p.id.slice(-6)
+                            : ""}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <Field
+                    label="Payment date"
+                    name="date"
+                    type="date"
+                    required
+                  />
+                  <Cash
+                    name="amount"
+                    label="Total repayment"
+                    value={loan.emiAmount}
+                  />
+                  <Interest />
+                </FinanceForm>
+              </details>
+            )}
+          </Panel>
+        );
+      })}
+    </FinancePage>
+  );
 }

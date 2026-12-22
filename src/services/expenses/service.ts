@@ -1,3 +1,4 @@
+import { D } from "@/services/finance/money";
 import { prisma } from "@/lib/prisma";
 
 
@@ -82,8 +83,8 @@ export async function updateExpense(
     input: UpdateExpenseInput
 ) {
     const expense = await prisma.expense.findUniqueOrThrow({where: {id}});
-    if (input.amount < expense.paidAmount) throw new Error("Amount cannot be below payments");
-    const dueAmount = Math.round((input.amount - expense.paidAmount) * 100) / 100;
+    if (expense.paidAmount.gt(input.amount)) throw new Error("Amount cannot be below payments");
+    const dueAmount = new D(input.amount).minus(expense.paidAmount);
 
     return prisma.expense.update({
         where: {

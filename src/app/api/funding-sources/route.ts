@@ -1,3 +1,4 @@
+import { plain, failure, InvalidEntry } from "@/services/finance/money";
 import { NextResponse } from "next/server";
 import { createFundingSource, getFundingSources } from "@/services/funding-sources/service";
 
@@ -7,7 +8,7 @@ export async function GET() {
 
         return NextResponse.json({
             success: true,
-            data: fundingSources,
+            data: plain(fundingSources),
         });
     } catch (error) {
         console.error("Funding sources fetch error:", error);
@@ -48,13 +49,14 @@ export async function POST(request: Request) {
         return NextResponse.json(
             {
                 success: true,
-                data: fundingSource,
+                data: plain(fundingSource),
             },
             {
                 status: 201
             }
         );
     } catch (error) {
+        if (error instanceof InvalidEntry) return failure(error);
         console.error("funding source create error:", error);
 
         return NextResponse.json(

@@ -1,3 +1,4 @@
+import { plain } from "@/services/finance/money";
 import { NextResponse } from "next/server";
 
 import {
@@ -11,7 +12,7 @@ export async function GET() {
 
         return NextResponse.json({
             success: true,
-            data: payments,
+            data: plain(payments),
         });
     } catch (error) {
         console.error("Expense payments fetch error", error);
@@ -55,7 +56,7 @@ export async function POST(request: Request) {
         return NextResponse.json(
             {
                 success: true,
-                data: updatedExpense,
+                data: plain(updatedExpense),
             },
             { status: 201 }
         );
