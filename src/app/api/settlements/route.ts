@@ -1,8 +1,9 @@
+import { lockProject } from "@/services/project";
 import { currentUser, protect, error } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { amount, InvalidEntry, failure } from "@/services/finance/money";
 import { day, periodOf } from "@/services/finance/report";
-import { lockProject } from "@/services/planning/load";
+
 import { settlementSnapshot } from "@/services/planning/settlement";
 
 export const POST = protect("EDITOR", async (request: Request) => {

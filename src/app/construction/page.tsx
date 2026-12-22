@@ -1,201 +1,94 @@
-import {requirePage} from "@/lib/auth"
 import Link from "next/link";
+import {
+  ChartGantt,
+  NotebookPen,
+  Boxes,
+  FileText,
+  Camera,
+  HardHat,
+  ContactRound,
+} from "lucide-react";
+import { requirePage } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { currentProject } from "@/services/finance/service";
-import { sum } from "@/services/finance/money";
-import { statuses } from "@/lib/tracking";
-import { formatCurrency as money } from "@/lib/formatters";
-import { FinancePage, Panel, Field } from "@/components/finance";
-import { FinanceForm } from "@/components/finance-form";
-import type { Vendor, ConstructionStage } from "@prisma/client";
+import { today } from "@/services/site/common";
+import { FinancePage } from "@/components/finance";
+import { Timeline, Directory } from "@/components/site/timeline";
+import { Journal } from "@/components/site/journal";
+import { Materials } from "@/components/site/materials";
+import { Quotes } from "@/components/site/quotes";
+import { Labour } from "@/components/site/labour";
+import type { Filter } from "@/components/site/controls";
 
-export const dynamic = "force-dynamic";
-function Entry({
-  kind,
-  row,
+const tabs = [
+  ["timeline", "Timeline", ChartGantt],
+  ["log", "Daily log", NotebookPen],
+  ["materials", "Materials", Boxes],
+  ["quotes", "Quotations", FileText],
+  ["photos", "Photos", Camera],
+  ["labour", "Labour", HardHat],
+  ["directory", "Vendors", ContactRound],
+] as const;
+
+export default async function Construction({
+  searchParams,
 }: {
-  kind: "vendor" | "stage";
-  row?: Vendor | ConstructionStage;
+  searchParams: Promise<Filter>;
 }) {
-  const vendor = row && "contractor" in row ? row : null;
-  const stage = row && "status" in row ? row : null;
-  return (
-    <FinanceForm
-      endpoint="/api/construction"
-      label={(row ? "Save " : "Add ") + kind}
-    >
-      <input type="hidden" name="kind" value={kind} />
-      {row && <input type="hidden" name="id" value={row.id} />}
-      <Field
-        label="Name"
-        name="name"
-        required
-        maxLength={120}
-        defaultValue={row?.name}
-      />
-      {kind === "vendor" ? (
-        <>
-          <label className="grid gap-2 text-sm">
-            Role
-            <select
-              name="role"
-              defaultValue={vendor?.contractor ? "contractor" : "vendor"}
-              className="rounded border p-2"
-            >
-              <option value="vendor">Vendor</option>
-              <option value="contractor">Contractor</option>
-            </select>
-          </label>
-          <Field
-            label="Trade or service"
-            name="trade"
-            maxLength={100}
-            defaultValue={vendor?.trade ?? ""}
-          />
-          <Field
-            label="Phone"
-            type="tel"
-            name="phone"
-            maxLength={40}
-            defaultValue={vendor?.phone ?? ""}
-          />
-        </>
-      ) : (
-        <>
-          <label className="grid gap-2 text-sm">
-            Status
-            <select
-              name="status"
-              defaultValue={stage?.status}
-              className="rounded border p-2"
-            >
-              {Object.entries(statuses).map(([key, name]) => (
-                <option key={key} value={key}>
-                  {name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <Field
-            label="Stage budget (₹)"
-            type="number"
-            min="0"
-            step="0.01"
-            name="budget"
-            defaultValue={stage?.budget?.toString() ?? ""}
-          />
-        </>
-      )}
-    </FinanceForm>
-  );
-}
-
-export default async function Construction() {
- await requirePage("VIEWER");
+  const { role } = await requirePage("VIEWER");
   const project = await currentProject();
   if (!project)
     return (
-      <FinancePage title="Vendors & stages" intro="Create a project first.">
-        <Link href="/settings">Open settings</Link>
+      <FinancePage
+        title="Construction"
+        intro="Set up the project before recording site work."
+      >
+        {role === "ADMIN" && <Link href="/settings">Open Settings</Link>}
       </FinancePage>
     );
   const projectId = project.id;
-  const include = {
-    expenses: {where:{deletedAt:null}, select: { amount: true, paidAmount: true } },
-  } as const;
-  const [vendors, stages] = await prisma.$transaction([
-    prisma.vendor.findMany({
-      where: { projectId },
-      orderBy: { name: "asc" },
-      include,
-    }),
-    prisma.constructionStage.findMany({
-      where: { projectId },
-      orderBy: { name: "asc" },
-      include,
-    }),
-  ]);
+  const filter = await searchParams;
+  const view = tabs.find((t) => t[0] === filter.view)?.[0] ?? "timeline";
+  const stages = await prisma.constructionStage.findMany({
+    where: { projectId },
+    orderBy: [{ startDate: { sort: "asc", nulls: "last" } }, { name: "asc" }],
+  });
+  const site = {
+    projectId,
+    stages,
+    today: today(),
+    canEdit: role !== "VIEWER",
+    admin: role === "ADMIN",
+  };
   return (
     <FinancePage
-      title="Vendors & stages"
-      intro={
-        project.name +
-        " · Assign vendors and stages when adding or editing expenses."
-      }
+      title="Construction"
+      intro={project.name + " · Site records · " + site.today + " (IST)"}
     >
-      <Link className="text-sm text-teal-800 underline" href="/expenses">
-        Manage expenses
-      </Link>
-      <div className="grid gap-6 lg:grid-cols-2">
-        {[
-          { title: "Vendors & contractors", kind: "vendor", rows: vendors },
-          { title: "Construction stages", kind: "stage", rows: stages },
-        ].map((group) => (
-          <Panel
-            key={group.kind}
-            title={group.title + " · " + group.rows.length}
+      <nav
+        aria-label="Construction"
+        className="flex flex-wrap gap-1 rounded-xl border bg-white p-1.5"
+      >
+        {tabs.map(([key, name, Icon]) => (
+          <Link
+            key={key}
+            className="inline-flex flex-auto items-center justify-center gap-2 rounded-lg px-2.5 py-2.5 text-sm font-medium text-slate-600 hover:bg-teal-50 aria-[current=page]:bg-teal-800 aria-[current=page]:text-white"
+            aria-current={key === view ? "page" : undefined}
+            href={"/construction?view=" + key}
           >
-            <Entry kind={group.kind === "vendor" ? "vendor" : "stage"} />
-            {group.rows.map((row) => {
-              const total = sum(row.expenses);
-              const paid = sum(
-                row.expenses.map((e) => ({ amount: e.paidAmount })),
-              );
-              return (
-                <article
-                  key={row.id}
-                  className="space-y-2 border-t py-4 text-sm"
-                >
-                  <h3 className="text-base font-semibold">{row.name}</h3>
-                  {"contractor" in row ? (
-                    <p>
-                      {[
-                        row.contractor ? "Contractor" : "Vendor",
-                        row.trade,
-                        row.phone,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
-                    </p>
-                  ) : (
-                    <p>
-                      {statuses[row.status]}
-                      {row.budget &&
-                        " · Budget " +
-                          money(row.budget) +
-                          " · " +
-                          money(row.budget.minus(total).abs()) +
-                          (total.gt(row.budget)
-                            ? " over budget"
-                            : " remaining")}
-                    </p>
-                  )}
-                  <p>
-                    Total {money(total)} · Paid {money(paid)} · Due{" "}
-                    {money(total.minus(paid))}
-                  </p>
-                  <Link
-                    className="text-teal-800 underline"
-                    href={"/expenses?" + group.kind + "=" + row.id}
-                  >
-                    View expenses ({row.expenses.length})
-                  </Link>
-                  <details>
-                    <summary className="mb-2 cursor-pointer font-medium">
-                      Edit {group.kind}
-                    </summary>
-                    <Entry
-                      key={JSON.stringify(row)}
-                      kind={"contractor" in row ? "vendor" : "stage"}
-                      row={row}
-                    />
-                  </details>
-                </article>
-              );
-            })}
-          </Panel>
+            <Icon size={16} />
+            {name}
+          </Link>
         ))}
-      </div>
+      </nav>
+      {view === "timeline" && <Timeline site={site} />}
+      {view === "directory" && <Directory site={site} />}
+      {(view === "log" || view === "photos") && (
+        <Journal site={site} filter={filter} view={view} />
+      )}
+      {view === "materials" && <Materials site={site} />}
+      {view === "quotes" && <Quotes site={site} />}
+      {view === "labour" && <Labour site={site} />}
     </FinancePage>
   );
 }

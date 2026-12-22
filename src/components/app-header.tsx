@@ -28,7 +28,7 @@ const pages = [
   ["/", "Dashboard", LayoutDashboard],
   ["/planning", "Planning", ChartPie],
   ["/expenses", "Expenses", ReceiptText],
-  ["/construction", "Vendors & stages", HardHat],
+  ["/construction", "Construction", HardHat],
   ["/funding-sources", "Funding sources", Wallet],
   ["/loans", "Loans", Landmark],
   ["/contributions", "Contributions", Users],

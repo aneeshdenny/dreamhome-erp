@@ -8,6 +8,14 @@ const adapter = new PrismaPg({
 const prisma = new PrismaClient({adapter,});
 
 async function main() {
+  await prisma.wagePayment.deleteMany();
+  await prisma.attendance.deleteMany();
+  await prisma.worker.deleteMany();
+  await prisma.quotation.deleteMany();
+  await prisma.stockMove.deleteMany();
+  await prisma.material.deleteMany();
+  await prisma.sitePhoto.deleteMany();
+  await prisma.siteLog.deleteMany();
   await prisma.settlement.deleteMany();
   await prisma.contributionShare.deleteMany();
   await prisma.expensePayment.deleteMany();

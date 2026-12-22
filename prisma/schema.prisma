@@ -12,6 +12,11 @@ datasource db {
 }
 
 model Project {
+  siteLogs SiteLog[]
+  sitePhotos SitePhoto[]
+  materials Material[]
+  workers Worker[]
+  quotations Quotation[]
   plan ProjectPlan?
   categoryBudgets CategoryBudget[]
   shares ContributionShare[]
@@ -189,6 +194,7 @@ enum StageStatus {
 }
 
 model Vendor {
+  quotations Quotation[]
   id String @id @default(cuid())
   projectId String
   project Project @relation(fields:[projectId], references:[id])
@@ -201,6 +207,15 @@ model Vendor {
 }
 
 model ConstructionStage {
+  startDate DateTime? @db.Date
+  endDate DateTime? @db.Date
+  progress Int? @default(0)
+  updates StageUpdate[]
+  siteLogs SiteLog[]
+  sitePhotos SitePhoto[]
+  stockMoves StockMove[]
+  quotations Quotation[]
+  attendance Attendance[]
   id String @id @default(cuid())
   projectId String
   project Project @relation(fields:[projectId], references:[id])
@@ -306,4 +321,143 @@ model Settlement {
   recordedAt DateTime @default(now())
   voidedAt DateTime?
   @@index([projectId, recordedAt])
+}
+
+model StageUpdate {
+  id String @id @default(cuid())
+  stageId String
+  stage ConstructionStage @relation(fields:[stageId], references:[id], onDelete:Cascade)
+  progress Int?
+  status StageStatus
+  author String
+  createdAt DateTime @default(now())
+  @@index([stageId,createdAt])
+}
+
+model SiteLog {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields:[projectId], references:[id])
+  stageId String?
+  stage ConstructionStage? @relation(fields:[stageId], references:[id])
+  date DateTime @db.Date
+  activity String
+  weather String?
+  blockers String?
+  author String
+  createdAt DateTime @default(now())
+  archivedAt DateTime?
+  @@index([projectId,date])
+}
+
+model SitePhoto {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields:[projectId], references:[id])
+  stageId String?
+  stage ConstructionStage? @relation(fields:[stageId], references:[id])
+  date DateTime @db.Date
+  caption String
+  image Bytes
+  thumbnail Bytes
+  author String
+  createdAt DateTime @default(now())
+  archivedAt DateTime?
+  @@index([projectId,date])
+}
+
+model Material {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields:[projectId], references:[id])
+  name String
+  unit String
+  minimum Decimal @db.Decimal(15,3)
+  moves StockMove[]
+  @@unique([projectId,name])
+}
+
+enum StockDirection {
+  RECEIVED
+  USED
+}
+
+model StockMove {
+  id String @id @default(cuid())
+  materialId String
+  material Material @relation(fields:[materialId], references:[id])
+  stageId String?
+  stage ConstructionStage? @relation(fields:[stageId], references:[id])
+  date DateTime @db.Date
+  direction StockDirection
+  quantity Decimal @db.Decimal(15,3)
+  note String?
+  createdAt DateTime @default(now())
+  archivedAt DateTime?
+  @@index([materialId,date])
+}
+
+model Quotation {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields:[projectId], references:[id])
+  stageId String
+  stage ConstructionStage @relation(fields:[stageId], references:[id])
+  vendorId String
+  vendor Vendor @relation(fields:[vendorId], references:[id])
+  scope String
+  scopeKey String
+  amount Decimal @db.Decimal(15,2)
+  date DateTime @db.Date
+  validUntil DateTime? @db.Date
+  terms String?
+  awardedAt DateTime?
+  archivedAt DateTime?
+  @@index([projectId,stageId,scopeKey])
+}
+
+model Worker {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields:[projectId], references:[id])
+  name String
+  trade String
+  dailyRate Decimal @db.Decimal(15,2)
+  active Boolean @default(true)
+  attendance Attendance[]
+  wages WagePayment[]
+  @@index([projectId])
+}
+
+enum Shift {
+  FULL
+  HALF
+  ABSENT
+}
+
+model Attendance {
+  id String @id @default(cuid())
+  workerId String
+  worker Worker @relation(fields:[workerId], references:[id])
+  stageId String?
+  stage ConstructionStage? @relation(fields:[stageId], references:[id])
+  date DateTime @db.Date
+  shift Shift
+  dailyRate Decimal @db.Decimal(15,2)
+  extra Decimal @db.Decimal(15,2)
+  archivedAt DateTime?
+  @@index([workerId,date])
+}
+
+model WagePayment {
+  id String @id @default(cuid())
+  workerId String
+  worker Worker @relation(fields:[workerId], references:[id])
+  date DateTime @db.Date
+  amount Decimal @db.Decimal(15,2)
+  method PaymentMethod?
+  reference String? @db.VarChar(120)
+  createdAt DateTime @default(now())
+  archivedAt DateTime?
+  @@index([workerId,date])
 }

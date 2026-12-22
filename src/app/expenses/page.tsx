@@ -155,7 +155,7 @@ export default async function ExpensesPage({
       <Options value={{ vendors, stages }}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <Link
-            href="/construction"
+            href="/construction?view=directory"
             className="text-sm text-teal-800 underline"
           >
             Manage vendors, contractors and stages

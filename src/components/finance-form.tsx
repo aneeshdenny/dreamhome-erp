@@ -8,10 +8,16 @@ export function FinanceForm({
   endpoint,
   label,
   children,
+  multipart = false,
+  compact = false,
+  confirmText,
 }: {
   endpoint: string;
   label: string;
   children: ReactNode;
+  multipart?: boolean;
+  compact?: boolean;
+  confirmText?: string;
 }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
@@ -19,19 +25,23 @@ export function FinanceForm({
   return (
     <form
       data-write
-      className="grid gap-4 sm:grid-cols-2"
+      className={
+        compact ? "inline-flex flex-wrap gap-2" : "grid gap-4 sm:grid-cols-2"
+      }
       onSubmit={async (event) => {
         event.preventDefault();
-        if (busy) return;
+        if (busy || (confirmText && !window.confirm(confirmText))) return;
         const form = event.currentTarget;
-        const body = Object.fromEntries(new FormData(form));
+        const data = new FormData(form);
         setBusy(true);
         setMessage("");
         try {
           const response = await fetch(endpoint, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body),
+            headers: multipart
+              ? undefined
+              : { "Content-Type": "application/json" },
+            body: multipart ? data : JSON.stringify(Object.fromEntries(data)),
           });
           const result = await response.json();
           if (!response.ok) {
@@ -50,8 +60,14 @@ export function FinanceForm({
       }}
     >
       {children}
-      <div className="flex items-center gap-3 sm:col-span-2">
-        <Button disabled={busy}>{busy ? "Saving…" : label}</Button>
+      <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
+        <Button
+          disabled={busy}
+          variant={compact ? "outline" : "default"}
+          size={compact ? "sm" : "default"}
+        >
+          {busy ? "Saving…" : label}
+        </Button>
         <span role="status" className="text-sm">
           {message}
         </span>

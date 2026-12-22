@@ -59,7 +59,7 @@ Open **Planning** at `/planning`. Planning and its dashboard alerts cover the ea
 
 ### Budget and forecast
 
-- Set the project budget in **Settings**, category allocations under **Planning → Budget & forecast**, and stage budgets in **Vendors & stages**. The category and stage views regroup the same bills. Never add the two totals. Actual spending includes unpaid bills and excludes archived expenses.
+- Set the project budget in **Settings**, category allocations under **Planning → Budget & forecast**, and stage budgets in **Construction**. The category and stage views regroup the same bills. Never add the two totals. Actual spending includes unpaid bills and excludes archived expenses.
 - A blank budget leaves a group unmonitored. A zero budget flags any spending. The dashboard and Planning show the highest reached threshold of 75%, 90% or 100% on refresh. A projected overrun has a separate warning. Alerts are in-app only.
 - Use **Try a cost estimate** for a private preview. To update the shared forecast open **Edit planning assumptions**. Enter unbilled costs or a completion percentage. Completion projects final cost before reserve as billed cost divided by the completed fraction. This assumes costs follow physical progress.
 - Leaving both fields empty uses the sum of unused budgets on unfinished stages when all such stages have budgets. Otherwise it uses average monthly billing over up to three preceding calendar months since the first expense, including idle months. Current-month bills reduce the first month's estimate down to zero. Without usable history or estimates the page shows known costs and marks cash flow as partial.
@@ -78,13 +78,28 @@ The contribution ledger includes direct contributions and repayments, including 
 
 Review suggested payments under **Planning → Settlement**. Resolve possible duplicate contributions first. Editors and admins can record full or partial transfers already made outside the app. This never initiates a payment. Net paid is the contribution total plus transfers sent less transfers received. Admins can void a mistaken record in **Transfer history** by expanding its status. Voids remain visible. Writes are audited.
 
+## Construction management
+
+Before upgrading an existing installation, back up the database, pause writes, run `npm ci`, `npx prisma migrate deploy`, `npx prisma generate` and `npm run build`, then restart with `npm start`. Keep PostgreSQL backups private. They include progress images, activity logs and wage history.
+
+**Construction** uses the same active project as expense entry. Viewers can inspect the site records, including labour figures and photos. Editors and admins can enter work. Admins control quotation awards, archives and restores. Site writes use the same session, origin checks and audit history as expense writes. Operational records do not automatically post expenses or move funds. Enter each actual cost once in **Expenses**.
+
+- **Timeline** plots planned start and finish dates, including both days, in a Gantt chart. Select a stage name to jump to its progress, expense totals, daily log and gallery. Leave both dates blank to keep an unscheduled stage. Enter a whole percentage. Zero is planned, 1–99 is in progress and 100 is complete. Existing in-progress stages retain unknown completion until measured. The average weights stages equally and is separate from the cost forecast in Planning. The stage budget forecast still uses the completion status.
+- **Daily log** records work, weather, delays and next steps by day and optional stage. Filter by date or stage. Dates for completed activity use the Indian calendar day.
+- **Materials** records receipts and usage in a fixed unit with up to three decimal places. Enter opening quantities as receipts. Stock at or below the reorder level gets a warning. The ledger checks that each day ends with nonnegative stock, even after backdated changes. Corrections use archive and restore.
+- **Vendors** maintains supplier and contractor details. Use the contractor role to make a vendor available in **Quotations**. Compare quotes with the same stage and scope. The comparison ignores case and repeated spaces. Expired quotes stay visible but cannot win. Only one award is allowed for a scope within a stage. Reopen the award before editing, archiving or switching the winning quote.
+- **Photos** accepts a single JPEG, PNG or WebP up to 8 MiB and 40 megapixels per upload. DreamHome rotates the photo, strips metadata and stores a JPEG copy up to 2,560 pixels on its longest side plus a thumbnail in PostgreSQL. Retain originals separately. Select an image to see the stored copy. Archived images are inaccessible until restored.
+- **Labour** records one full day, half day or absence per worker per day, with optional overtime pay for days worked. Each entry snapshots the daily rate at entry. A half day rounds to the nearest paise. Wage payments track amounts already paid and cannot exceed earned wages as of any day. Inactive workers keep their histories and may still receive outstanding wages. To correct attendance, archive dependent payments first if necessary, correct the shift and restore the payments.
+
+After a production build, `bash tests/finance.sh` exercises the site workflows alongside the finance and security suites in a disposable PostgreSQL cluster.
+
 ## Financial records
 
 ### Expenses and construction
 
 Run `npx prisma migrate deploy` and `npx prisma generate` before starting the updated application. Back up your database before upgrading. The tracking migration leaves earlier bills, payments and repayments unassigned until edited.
 
-- Open **Vendors & stages** to add and edit supplier or contractor contact details, trade, stage status and stage budget. Each entry shows billed, paid and outstanding amounts and links to its expenses.
+- Open **Construction** to add and edit supplier or contractor contact details, trade, stage status and stage budget. Each entry shows billed, paid and outstanding amounts and links to its expenses.
 - Assign a vendor, stage and optional due date while adding or editing an expense. The dashboard and expenses page show in-app reminders for overdue balances and bills due today through the next seven calendar days in IST. No email or SMS is sent.
 - Search titles, notes, vendors, stages, categories, receipt names and payment references. Combine recorded-date, payment, attachment and assignment filters. Sorting and pagination use 15 expenses per page.
 - Open a saved expense to attach, download or remove PDF, PNG and JPEG receipts up to 5 MiB each. PostgreSQL stores attachment bytes. Archiving an expense hides its receipts until restored. Use only trusted files. File type checks do not scan for malware.

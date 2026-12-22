@@ -1,7 +1,8 @@
+import { lockProject } from "@/services/project";
 import { protect } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { amount, failure, InvalidEntry, plain } from "@/services/finance/money";
-import { loadPlanning, lockProject } from "@/services/planning/load";
+import { loadPlanning } from "@/services/planning/load";
 import { settlementSnapshot } from "@/services/planning/settlement";
 
 export const GET = protect("VIEWER", async () =>

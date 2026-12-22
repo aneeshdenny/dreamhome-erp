@@ -41,6 +41,7 @@ for (const path of [
   "expense-payments",
   "dashboard/summary",
   "planning",
+  "site/photos?id=test",
   "reports",
   "expenses/one/receipts",
   "funding-sources",
@@ -57,6 +58,23 @@ for (const role of ["VIEWER", "EDITOR"]) {
   await check("/api/expenses", 200, token);
   await check("/admin", 307, token);
   await check("/planning", 200, token);
+  await check("/construction?view=labour", 200, token);
+  await check("/api/site/manage", 403, token, "POST", {
+    projectId: "home",
+    kind: "award",
+  });
+  if (role === "VIEWER") {
+    await check("/api/site", 403, token, "POST", { projectId: "home" });
+    await check("/api/site/photos", 403, token, "POST", {});
+    await check("/api/construction", 403, token, "POST", {});
+  } else {
+    await check("/api/site", 200, token, "POST", {
+      projectId: "home",
+      kind: "log",
+      activity: "Site check",
+      date: "2020-01-01",
+    });
+  }
   await check("/api/planning", 403, token, "POST", {});
   await check("/api/settlements", 403, token, "POST", {
     projectId: "home",
@@ -95,7 +113,14 @@ for (let i = 0; i < 6; i++)
     email: "missing@example.test",
     password,
   });
-const html = await (await check("/admin", 200, cookie)).text();
+let html = "";
+for (let page = 1; page <= 20; page++) {
+  const history = await (
+    await check("/admin?page=" + page, 200, cookie)
+  ).text();
+  html += history;
+  if (!history.includes(">Older<")) break;
+}
 assert.ok(
   html.includes("LOGIN FAILED") &&
     html.includes("/api/restore") &&
