@@ -38,7 +38,16 @@ Use Node.js 22.12 or later in the 22.x series, npm, and a dedicated PostgreSQL d
 
 After `npm run build`, run `bash tests/finance.sh` with PostgreSQL tools and OpenSSL on PATH. The test creates a disposable database, upgrades legacy fixtures, and checks the production server on loopback ports 59191 and 3192. It does not seed the configured database.
 
-- Reports shows budget remaining after all expenses, unpaid balances, category totals and payments linked to funding sources.
+### Dashboard and reports
+
+Use the dashboard for budget utilization, spending in the last 12 active months, category and contributor shares, current loan progress, and outstanding bills. Detailed reports include all active months, the expense ledger and breakdowns by source and payer.
+
+Select either or both dates and choose **Apply dates**. Both endpoints are inclusive in Indian Standard Time. Expenses use their creation date and show the amount paid to date. Contributions, repayments and funding use their payment dates. Budget utilization and principal balances always reflect the full project history.
+
+Choose **PDF** or **Excel** on either page to download the applied report. Excel includes nine worksheets with numeric INR amounts. The dashboard and report use all projects. Keep the app on a trusted network until access controls are implemented.
+
+The integration check also tests date boundaries, invalid ranges, PDF downloads and workbook contents.
+
 - Settings, loan entry and new expenses use the earliest project. Dashboard and reports summarize all projects. Use a single project per database for consistent reporting.
 
 ## Sample data

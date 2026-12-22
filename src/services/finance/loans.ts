@@ -65,8 +65,11 @@ export function balances(loan: {
   };
 }
 
-export function loanList(projectId?: string) {
-  return prisma.loan.findMany({
+export function loanList(
+  projectId?: string,
+  db: Prisma.TransactionClient = prisma,
+) {
+  return db.loan.findMany({
     where: { projectId },
     orderBy: { createdAt: "desc" },
     include: {

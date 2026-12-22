@@ -37,3 +37,12 @@ for i in {1..50}; do
 done
 grep -q 'Ready in' "$data/server.log"
 node tests/finance.mjs || { tail -30 "$data/server.log"; exit 1; }
+# Test the first and last millisecond of an Indian reporting day.
+sql <<'SQL'
+UPDATE "Expense" SET "createdAt"='2026-11-30 18:30:00' WHERE id='one';
+UPDATE "Expense" SET "createdAt"='2026-12-01 18:30:00' WHERE id='two';
+UPDATE "LoanPayment" SET "paidAt"='2026-12-01 18:29:59.999' WHERE id<>'old';
+UPDATE "LoanPayment" SET "paidAt"='2026-11-30 18:29:59.999' WHERE id='old';
+UPDATE "ExpensePayment" SET "paidAt"='2026-12-01 18:30:00';
+SQL
+node tests/reports.mjs || { tail -24 "$data/server.log"; exit 1; }

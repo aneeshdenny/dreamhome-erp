@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { D, sum } from "./money";
 import { balances, loanList } from "./loans";
@@ -6,28 +7,29 @@ export function currentProject() {
   return prisma.project.findFirst({ orderBy: { createdAt: "asc" } });
 }
 
-export async function contributionLedger() {
-  const [legacy, payments, repayments] = await prisma.$transaction(
-    [
-      prisma.contribution.findMany({
-        include: {
-          person: true,
-          expense: {
-            include: { payments: { include: { fundingSource: true } } },
-          },
+export function contributionLedger() {
+  return prisma.$transaction(readLedger, { isolationLevel: "RepeatableRead" });
+}
+
+export async function readLedger(tx: Prisma.TransactionClient) {
+  const [legacy, payments, repayments] = await Promise.all([
+    tx.contribution.findMany({
+      include: {
+        person: true,
+        expense: {
+          include: { payments: { include: { fundingSource: true } } },
         },
-      }),
-      prisma.expensePayment.findMany({
-        where: { fundingSource: { type: "CONTRIBUTOR" } },
-        include: {
-          fundingSource: { include: { person: true } },
-          expense: { select: { title: true } },
-        },
-      }),
-      prisma.loanPayment.findMany({ include: { person: true, loan: true } }),
-    ],
-    { isolationLevel: "RepeatableRead" },
-  );
+      },
+    }),
+    tx.expensePayment.findMany({
+      where: { fundingSource: { type: "CONTRIBUTOR" } },
+      include: {
+        fundingSource: { include: { person: true } },
+        expense: { select: { title: true } },
+      },
+    }),
+    tx.loanPayment.findMany({ include: { person: true, loan: true } }),
+  ]);
   const claimed = new Set(legacy.map((c) => c.reconciledPaymentId));
   const pending = legacy
     .filter((c) => !c.reconciledPaymentId)
