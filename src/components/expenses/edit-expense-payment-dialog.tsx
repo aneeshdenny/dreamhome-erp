@@ -101,16 +101,15 @@ export function EditExpensePaymentDialog({
     payment.fundingSource.id,
   ]);
 
-  useEffect(() => {
-    if (!open) {
-      return;
+  function handleOpenChange(nextOpen: boolean) {
+    if (nextOpen) {
+      setFundingSourceId(payment.fundingSource.id);
+      setAmount(String(payment.amount));
+      setPaidAt(formatDateForInput(payment.paidAt));
+      setNote(payment.note ?? "");
     }
-
-    setFundingSourceId(payment.fundingSource.id);
-    setAmount(String(payment.amount));
-    setPaidAt(formatDateForInput(payment.paidAt));
-    setNote(payment.note ?? "");
-  }, [open, payment]);
+    setOpen(nextOpen);
+  }
 
   async function handleSubmit(
     event: FormEvent<HTMLFormElement>
@@ -177,7 +176,7 @@ export function EditExpensePaymentDialog({
   return (
     <Dialog
       open={open}
-      onOpenChange={setOpen}
+      onOpenChange={handleOpenChange}
     >
       <DialogTrigger asChild>
         <Button

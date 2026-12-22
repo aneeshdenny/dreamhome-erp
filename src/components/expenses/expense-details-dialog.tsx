@@ -15,7 +15,6 @@ import { EditExpenseDialog } from "@/components/expenses/edit-expense-dialog";
 import { DeleteExpenseButton } from "@/components/expenses/delete-expense-button";
 import { AddExpensePaymentDialog } from "./add-expense-payment-dialog";
 import { useRouter } from "next/navigation";
-import { useState, useEffect} from "react";
 import type { Expense } from "./types";
 
 type ExpenseDetailsDialogProps = {
@@ -52,21 +51,16 @@ function formatDate(value: string | Date | undefined) {
 export function ExpenseDetailsDialog({
   open,
   onOpenChange,
-  expense,
+  expense: currentExpense,
   onExpenseUpdated,
 }: ExpenseDetailsDialogProps) {
 
   const router = useRouter();
-  const [currentExpense, setCurrentExpense] = useState<Expense | null>(expense);
-  useEffect(() => {
-    setCurrentExpense(expense);
-  }, [expense]);
   if (!currentExpense) {
     return null;
   }
   function handleExpenseRefresh(updatedExpense: Expense) {
-    setCurrentExpense(updatedExpense);
-    onExpenseUpdated?.(updatedExpense);
+    onExpenseUpdated(updatedExpense);
     router.refresh();
   }
     const createdAt = new Date(currentExpense.createdAt);
