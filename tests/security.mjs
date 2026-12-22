@@ -28,6 +28,7 @@ for (const path of [
   "/contributions",
   "/settings",
   "/expenses",
+  "/planning",
   "/reports",
   "/admin",
   "/construction",
@@ -39,6 +40,7 @@ for (const path of [
   "expenses",
   "expense-payments",
   "dashboard/summary",
+  "planning",
   "reports",
   "expenses/one/receipts",
   "funding-sources",
@@ -54,6 +56,13 @@ for (const role of ["VIEWER", "EDITOR"]) {
   const token = await login(email, password);
   await check("/api/expenses", 200, token);
   await check("/admin", 307, token);
+  await check("/planning", 200, token);
+  await check("/api/planning", 403, token, "POST", {});
+  await check("/api/settlements", 403, token, "POST", {
+    projectId: "home",
+    kind: "void",
+    id: "x",
+  });
   await check("/api/users", 403, token, "POST", {});
   await check("/api/settings", 403, token, "POST", {});
   await check("/api/restore", 403, token, "POST", {});

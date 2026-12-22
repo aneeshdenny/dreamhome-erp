@@ -12,6 +12,10 @@ datasource db {
 }
 
 model Project {
+  plan ProjectPlan?
+  categoryBudgets CategoryBudget[]
+  shares ContributionShare[]
+  settlements Settlement[]
   vendors Vendor[]
   stages ConstructionStage[]
   id String @id @default(cuid())
@@ -58,6 +62,7 @@ model Expense {
 }
 
 model ExpenseCategory {
+  budgets CategoryBudget[]
   id String @id @default(cuid())
   name String @unique
 
@@ -65,6 +70,9 @@ model ExpenseCategory {
 }
 
 model Person {
+  shares ContributionShare[]
+  sent Settlement[] @relation("Payer")
+  received Settlement[] @relation("Recipient")
   id String @id @default(cuid())
   name String
   contributions Contribution[]
@@ -252,4 +260,50 @@ model AuditLog {
   target String
   createdAt DateTime @default(now())
   @@index([createdAt])
+}
+
+model ProjectPlan {
+  projectId String @id
+  project Project @relation(fields:[projectId], references:[id], onDelete:Cascade)
+  months Int
+  progress Decimal? @db.Decimal(5,2)
+  remaining Decimal? @db.Decimal(15,2)
+  contingency Decimal @db.Decimal(5,2)
+  openingCash Decimal @db.Decimal(15,2)
+  monthlyInflow Decimal @db.Decimal(15,2)
+  includeLoanFunds Boolean @default(false)
+  updatedAt DateTime @updatedAt
+}
+
+model CategoryBudget {
+  projectId String
+  categoryId String
+  project Project @relation(fields:[projectId], references:[id], onDelete:Cascade)
+  category ExpenseCategory @relation(fields:[categoryId], references:[id], onDelete:Cascade)
+  budget Decimal @db.Decimal(15,2)
+  @@id([projectId,categoryId])
+}
+
+model ContributionShare {
+  projectId String
+  personId String
+  project Project @relation(fields:[projectId], references:[id], onDelete:Cascade)
+  person Person @relation(fields:[personId], references:[id], onDelete:Restrict)
+  weight Int
+  @@id([projectId,personId])
+}
+
+model Settlement {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields:[projectId], references:[id], onDelete:Restrict)
+  payerId String
+  payer Person @relation("Payer", fields:[payerId], references:[id], onDelete:Restrict)
+  recipientId String
+  recipient Person @relation("Recipient", fields:[recipientId], references:[id], onDelete:Restrict)
+  amount Decimal @db.Decimal(15,2)
+  transferredAt DateTime @db.Date
+  recordedAt DateTime @default(now())
+  voidedAt DateTime?
+  @@index([projectId, recordedAt])
 }

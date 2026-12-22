@@ -1,4 +1,4 @@
-import {protect} from "@/lib/auth"
+import { protect } from "@/lib/auth";
 import { paymentInfo } from "@/services/expenses/tracking";
 import { prisma } from "@/lib/prisma";
 import { currentProject } from "@/services/finance/service";
@@ -10,6 +10,19 @@ import {
   plain,
 } from "@/services/finance/money";
 import { checkFunds, lockLoan, lockSource } from "@/services/finance/loans";
+
+function loanTerms(rate: unknown, emi: unknown) {
+  const provided = rate != null && rate !== "";
+  if (
+    provided &&
+    (!/^\d{1,3}(\.\d{1,5})?$/.test(String(rate)) || Number(rate) > 100)
+  )
+    throw new InvalidEntry("Enter a rate from 0 to 100%.");
+  return {
+    interestRate: provided ? new D(String(rate)) : null,
+    emiAmount: emi == null || emi === "" ? null : amount(emi),
+  };
+}
 
 async function handlePOST(request: Request) {
   try {
@@ -29,16 +42,13 @@ async function handlePOST(request: Request) {
           throw new InvalidEntry(
             "Enter a loan name and a disbursement within the sanctioned limit.",
           );
-        if (body.rate && !/^\d{1,4}(\.\d{1,5})?$/.test(String(body.rate)))
-          throw new InvalidEntry("Invalid annual rate.");
         return tx.loan.create({
           data: {
             title,
             projectId,
             totalAmount,
             disbursed,
-            interestRate: body.rate ? new D(body.rate) : null,
-            emiAmount: body.emi ? amount(body.emi) : null,
+            ...loanTerms(body.rate, body.emi),
           },
         });
       }
@@ -53,7 +63,11 @@ async function handlePOST(request: Request) {
         )
           throw new InvalidEntry("Choose an unlinked home loan source.");
         const used = await tx.expensePayment.aggregate({
-          where: {deletedAt:null,expense:{deletedAt:null}, fundingSourceId: source.id },
+          where: {
+            deletedAt: null,
+            expense: { deletedAt: null },
+            fundingSourceId: source.id,
+          },
           _sum: { amount: true },
         });
         await checkFunds(tx, loanId, projectId, used._sum.amount ?? new D(0));
@@ -63,6 +77,16 @@ async function handlePOST(request: Request) {
         });
       }
       const loan = await lockLoan(tx, loanId, projectId);
+      if (body.kind === "terms") {
+        if (body.rate == null || body.emi == null)
+          throw new InvalidEntry(
+            "Supply both terms or leave the fields blank.",
+          );
+        return tx.loan.update({
+          where: { id: loanId },
+          data: loanTerms(body.rate, body.emi),
+        });
+      }
       if (body.kind === "disburse") {
         const next = amount(body.disbursed, true);
         if (next.gt(loan.totalAmount) || next.lt(loan.disbursed ?? 0))
@@ -113,11 +137,22 @@ async function handlePOST(request: Request) {
         throw new InvalidEntry("Choose a payer and a valid date.");
       }
       return tx.loanPayment.create({
-        data: { loanId, amount: total, principal, paidAt, personId: person.id,...paymentInfo(body) },
+        data: {
+          loanId,
+          amount: total,
+          principal,
+          paidAt,
+          personId: person.id,
+          ...paymentInfo(body),
+        },
       });
     });
     return Response.json(
-      { success: true, data: plain(result),audit:body.kind+" "+result.id },
+      {
+        success: true,
+        data: plain(result),
+        audit: body.kind + " " + result.id,
+      },
       { status: 201 },
     );
   } catch (error) {
@@ -125,4 +160,4 @@ async function handlePOST(request: Request) {
   }
 }
 
-export const POST=protect("EDITOR",handlePOST)
+export const POST = protect("EDITOR", handlePOST);

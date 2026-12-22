@@ -11,24 +11,40 @@ export function contributionLedger() {
   return prisma.$transaction(readLedger, { isolationLevel: "RepeatableRead" });
 }
 
-export async function readLedger(tx: Prisma.TransactionClient) {
+export async function readLedger(
+  tx: Prisma.TransactionClient,
+  projectId?: string,
+) {
   const [legacy, payments, repayments] = await Promise.all([
-    tx.contribution.findMany({where:{expense:{deletedAt:null}},
+    tx.contribution.findMany({
+      where: { expense: { deletedAt: null, projectId } },
       include: {
         person: true,
         expense: {
-          include: { payments: {where:{deletedAt:null}, include: { fundingSource: true } } },
+          include: {
+            payments: {
+              where: { deletedAt: null },
+              include: { fundingSource: true },
+            },
+          },
         },
       },
     }),
     tx.expensePayment.findMany({
-      where: {deletedAt:null,expense:{deletedAt:null}, fundingSource: { type: "CONTRIBUTOR" } },
+      where: {
+        deletedAt: null,
+        expense: { deletedAt: null, projectId },
+        fundingSource: { type: "CONTRIBUTOR" },
+      },
       include: {
         fundingSource: { include: { person: true } },
         expense: { select: { title: true } },
       },
     }),
-    tx.loanPayment.findMany({ include: { person: true, loan: true } }),
+    tx.loanPayment.findMany({
+      where: { loan: { projectId } },
+      include: { person: true, loan: true },
+    }),
   ]);
   const claimed = new Set(legacy.map((c) => c.reconciledPaymentId));
   const pending = legacy
@@ -80,7 +96,10 @@ export async function readLedger(tx: Prisma.TransactionClient) {
 export async function summary() {
   const [projects, expenses, loans, ledger] = await Promise.all([
     prisma.project.aggregate({ _sum: { budget: true } }),
-    prisma.expense.aggregate({where:{deletedAt:null}, _sum: { amount: true } }),
+    prisma.expense.aggregate({
+      where: { deletedAt: null },
+      _sum: { amount: true },
+    }),
     loanList(),
     contributionLedger(),
   ]);

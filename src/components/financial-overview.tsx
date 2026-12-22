@@ -1,3 +1,4 @@
+import { DashboardAlerts } from "./planning/alerts";
 import { DueReminders } from "@/components/due-reminders";
 import Link from "next/link";
 import {
@@ -164,6 +165,7 @@ export async function FinancialOverview({
             All dates
           </Link>
         </form>
+        {!detailed && <DashboardAlerts />}
         <section className="budget-panel rounded-2xl bg-teal-950 p-6 text-white">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
@@ -194,6 +196,12 @@ export async function FinancialOverview({
               unpaid expenses
             </p>
           )}
+          <Link
+            className="mt-3 inline-flex items-center gap-1 text-sm font-medium hover:underline"
+            href="/planning"
+          >
+            Budget forecast and cash flow <ArrowRight size={15} />
+          </Link>
         </section>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[

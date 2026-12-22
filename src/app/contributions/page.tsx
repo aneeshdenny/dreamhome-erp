@@ -1,4 +1,4 @@
-import {requirePage} from "@/lib/auth"
+import { requirePage } from "@/lib/auth";
 import Link from "next/link";
 import { FinancePage, Ledger, Panel, Totals } from "@/components/finance";
 import { FinanceForm } from "@/components/finance-form";
@@ -9,7 +9,7 @@ import { sum } from "@/services/finance/money";
 export const dynamic = "force-dynamic";
 
 export default async function ContributionsPage() {
- await requirePage("VIEWER");
+  await requirePage("VIEWER");
   const { rows, pending, total } = await contributionLedger();
   const people = new Map(rows.map((r) => [r.person.id, r.person.name]));
   const emi = sum(rows.filter((r) => r.kind === "EMI"));
@@ -25,6 +25,12 @@ export default async function ContributionsPage() {
           "Total contributed": total,
         }}
       />
+      <Link
+        className="inline-block font-medium text-teal-800 underline"
+        href="/planning?view=settlement"
+      >
+        Settle contributor shares
+      </Link>
       <Panel title="By contributor">
         <p className="text-sm">
           Record direct payments in{" "}

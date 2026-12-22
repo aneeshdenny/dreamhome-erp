@@ -51,6 +51,33 @@ Run `npm run backup` for a manual dump. With `npm start`, the scheduler checks a
 
 Test recovery on a separate empty database with `pg_restore --exit-on-error --no-owner -d dreamhome_restore /private/path/to/file.dump`. Verify balances, attachments and accounts before switching connections. Clear restored sessions with `DELETE FROM "Session"` on the restored database before bringing it online. The integration suite verifies backup creation, a full restore and access controls.
 
+## Financial planning
+
+After backing up, install the locked dependencies with `npm ci`, then run `npx prisma migrate deploy`, `npx prisma generate` and `npm run build`. The planning migration adds new tables. It leaves existing financial figures and account roles unchanged.
+
+Open **Planning** at `/planning`. Planning and its dashboard alerts cover the earliest project, like new expense entry. Figures use INR and Indian calendar months. All signed-in users can view plans and try scenarios. Admins can save shared planning assumptions, category budgets and contribution weights.
+
+### Budget and forecast
+
+- Set the project budget in **Settings**, category allocations under **Planning → Budget & forecast**, and stage budgets in **Vendors & stages**. The category and stage views regroup the same bills. Never add the two totals. Actual spending includes unpaid bills and excludes archived expenses.
+- A blank budget leaves a group unmonitored. A zero budget flags any spending. The dashboard and Planning show the highest reached threshold of 75%, 90% or 100% on refresh. A projected overrun has a separate warning. Alerts are in-app only.
+- Use **Try a cost estimate** for a private preview. To update the shared forecast open **Edit planning assumptions**. Enter unbilled costs or a completion percentage. Completion projects final cost before reserve as billed cost divided by the completed fraction. This assumes costs follow physical progress.
+- Leaving both fields empty uses the sum of unused budgets on unfinished stages when all such stages have budgets. Otherwise it uses average monthly billing over up to three preceding calendar months since the first expense, including idle months. Current-month bills reduce the first month's estimate down to zero. Without usable history or estimates the page shows known costs and marks cash flow as partial.
+- Contingency applies to future work only. Estimated construction cost equals all active bills plus future work and contingency. Still to pay includes unpaid bills and future work with contingency. Keep the remaining estimate and progress up to date as new bills arrive.
+
+### Cash flow and EMIs
+
+- Set a rolling 1–36 month horizon including this month, cash available today and expected inflow for each month, including the first. Defaults are six months and zero cash and inflow. Review these inputs each month. Optionally include unused disbursements on loans with active linked sources once, excluding them from cash on hand.
+- Earlier and undated bills fall in the first month. Other unpaid balances fall in the due month. Bills outside the forecast window appear separately. Future work including contingency is split evenly to the paise. Closing cash carries forward. The largest negative month-end balance determines the peak gap. This cannot detect shortfalls within a month.
+- Edit saved repayment terms in **Loans**. The projection subtracts posted repayments from each scheduled EMI. Missing terms are flagged. A known EMI without a confirmed balance or rate is provisioned through the horizon. Loans without an EMI contribute no projected instalments.
+- **EMI calculator** uses a [fixed-rate monthly reducing balance](https://cug.axisbank.com/calculators/home-loan-emi-calculator) and rounds monthly interest and payments to paise. Scenario inputs stay in the browser. The last payment clears the remaining balance. Extra principal after a selected instalment can shorten the term. This estimate excludes lender fees, rate changes and daily accrual adjustments.
+
+### Contribution settlement
+
+The contribution ledger includes direct contributions and repayments, including interest. Loan-funded purchases and settlement transfers do not add to it. Active contributors with no payments are included. Each participant starts at weight 1. To set a 60/40 split use weights 3 and 2. A zero weight leaves a person's credit intact. Targets allocate leftover paise by largest remainder, then contributor ID. Saved weights apply to the full history.
+
+Review suggested payments under **Planning → Settlement**. Resolve possible duplicate contributions first. Editors and admins can record full or partial transfers already made outside the app. This never initiates a payment. Net paid is the contribution total plus transfers sent less transfers received. Admins can void a mistaken record in **Transfer history** by expanding its status. Voids remain visible. Writes are audited.
+
 ## Financial records
 
 ### Expenses and construction

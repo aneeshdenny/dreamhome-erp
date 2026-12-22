@@ -1,5 +1,5 @@
-import {requirePage} from "@/lib/auth"
-import { PaymentFields,PaymentLabel } from "@/components/payment-fields";
+import { requirePage } from "@/lib/auth";
+import { PaymentFields, PaymentLabel } from "@/components/payment-fields";
 import {
   Field,
   FinancePage,
@@ -48,7 +48,7 @@ function Interest() {
 }
 
 export default async function LoansPage() {
- await requirePage("VIEWER");
+  await requirePage("VIEWER");
   const project = await currentProject();
   if (!project)
     return (
@@ -60,7 +60,9 @@ export default async function LoansPage() {
     loanList(project.id),
     prisma.fundingSource.findMany({
       where: { projectId: project.id, type: "HOME_LOAN", loanId: null },
-      include: { payments:{where:{deletedAt:null,expense:{deletedAt:null},}} },
+      include: {
+        payments: { where: { deletedAt: null, expense: { deletedAt: null } } },
+      },
     }),
     prisma.person.findMany({ orderBy: { name: "asc" } }),
   ]);
@@ -69,6 +71,12 @@ export default async function LoansPage() {
       title="Loans"
       intro="Enter cumulative disbursements and use the interest portion from each lender statement."
     >
+      <Link
+        href="/planning?view=emi"
+        className="inline-block font-medium text-teal-800 underline"
+      >
+        Calculate EMIs and compare prepayments
+      </Link>
       <Panel title="New loan">
         <FinanceForm endpoint="/api/loans" label="Add loan">
           <input type="hidden" name="kind" value="loan" />
@@ -115,6 +123,34 @@ export default async function LoansPage() {
                 "Total repayments": b.paid,
               }}
             />
+            <details data-write>
+              <summary className="mb-3 cursor-pointer">
+                Edit rate and monthly EMI
+              </summary>
+              <FinanceForm
+                key={String(loan.interestRate) + "-" + String(loan.emiAmount)}
+                endpoint="/api/loans"
+                label="Save terms"
+              >
+                {hidden}
+                <input type="hidden" name="kind" value="terms" />
+                <Field
+                  label="Annual interest (%)"
+                  name="rate"
+                  type="number"
+                  step="0.00001"
+                  min="0"
+                  max="100"
+                  defaultValue={loan.interestRate?.toString()}
+                />
+                <Cash
+                  name="emi"
+                  label="Monthly EMI"
+                  required={false}
+                  value={loan.emiAmount}
+                />
+              </FinanceForm>
+            </details>
             <details>
               <summary className="cursor-pointer mb-3">
                 {loan.disbursed
@@ -159,7 +195,8 @@ export default async function LoansPage() {
             <Ledger
               labels={[
                 "Paid on",
-                "Contributor","Method / reference",
+                "Contributor",
+                "Method / reference",
                 "Principal",
                 "Interest",
                 "Repayment",
@@ -168,7 +205,8 @@ export default async function LoansPage() {
                 id: p.id,
                 cells: [
                   p.paidAt.toLocaleDateString("en-IN", { timeZone: "UTC" }),
-                  p.person.name,<PaymentLabel key={p.id} payment={p}/>,
+                  p.person.name,
+                  <PaymentLabel key={p.id} payment={p} />,
                   p.principal ? money(p.principal) : "Pending",
                   p.principal ? money(p.amount.minus(p.principal)) : "Pending",
                   money(p.amount),
@@ -236,7 +274,8 @@ export default async function LoansPage() {
                     label="Total repayment"
                     value={loan.emiAmount}
                   />
-                  <Interest /><PaymentFields/>
+                  <Interest />
+                  <PaymentFields />
                 </FinanceForm>
               </details>
             )}

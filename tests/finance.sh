@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Run from the project root after npm run build. Uses a fresh local PostgreSQL cluster.
 set -euo pipefail
+node_modules/.bin/tsx tests/planning-math.ts
 data=$(mktemp -d /tmp/dreamhome-finance.XXXXXXXX)
 export PGPASSWORD=$(openssl rand -hex 24)
 initdb -D "$data" -U finance_test --auth-host=scram-sha-256 --auth-local=trust --pwfile=<(echo "$PGPASSWORD") >/dev/null
@@ -30,6 +31,7 @@ SQL
 sql -f prisma/migrations/20261222090000_finance_precision/migration.sql
 sql -f prisma/migrations/20261222110000_expense_tracking/migration.sql
 sql -f prisma/migrations/20261222130000_security/migration.sql
+sql -f prisma/migrations/20261222150000_planning/migration.sql
 export ADMIN_EMAIL=admin@example.test ADMIN_PASSWORD=$(openssl rand -hex 20)
 node_modules/.bin/tsx scripts/create-admin.ts
 node_modules/.bin/next start -H 127.0.0.1 -p 3192 >"$data/server.log" 2>&1 &
@@ -52,6 +54,7 @@ SQL
 node tests/reports.mjs || { tail -24 "$data/server.log"; exit 1; }
 node tests/expenses.mjs || { tail -22 "$data/server.log"; exit 1; }
 
+node tests/planning.mjs || { tail -25 "$data/server.log"; exit 1; }
 node tests/security.mjs || { tail -22 "$data/server.log"; exit 1; }
 export BACKUP_DIR="$data/backup-test"
 node scripts/backup.mjs --scheduled
@@ -60,7 +63,7 @@ dumps=("$BACKUP_DIR"/*/*.dump)
 test "${#dumps[@]}" -eq 1
 sql -c 'CREATE DATABASE restored'
 pg_restore -e -h "$data" -p 59191 -U finance_test -d restored "${dumps[0]}"
-for table in Receipt AuditLog Expense AppUser; do
+for table in Receipt AuditLog Expense AppUser ProjectPlan Settlement; do
   query="SELECT count(*) FROM \"$table\""
   test "$(sql -Atc "$query")" = "$(psql -XAt -h "$data" -p 59191 -U finance_test -d restored -c "$query")"
 done

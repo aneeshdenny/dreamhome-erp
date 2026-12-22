@@ -3,6 +3,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   House,
+  ChartPie,
   LayoutDashboard,
   ReceiptText,
   HardHat,
@@ -25,6 +26,7 @@ import { AccessForm } from "./access";
 
 const pages = [
   ["/", "Dashboard", LayoutDashboard],
+  ["/planning", "Planning", ChartPie],
   ["/expenses", "Expenses", ReceiptText],
   ["/construction", "Vendors & stages", HardHat],
   ["/funding-sources", "Funding sources", Wallet],
