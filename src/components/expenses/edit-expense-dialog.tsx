@@ -1,4 +1,5 @@
 "use client";
+import {AssignmentFields} from "./assignment-fields";
 
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -30,23 +31,7 @@ type ExpenseCategory = {
     name: string;
 };
 
-type Expense = {
-    id: string;
-    title: string;
-    amount: number;
-    paidAmount: number;
-    dueAmount: number | null;
-    note?: string | null;
-
-    createdAt: string | Date;
-    updatedAt: string | Date;
-    categoryId?: string | null;
-
-    category?: {
-        name: string;
-    } | null;
-};
-
+import type {Expense} from "./types";
 type EditExpenseDialogProps = {
     expense: Expense;
     onUpdated?: (expense: Expense) => void;
@@ -82,6 +67,7 @@ export function EditExpenseDialog({expense, onUpdated}: EditExpenseDialogProps) 
     const payload = {
         title: String(formData.get("title")),
         categoryId: selectedCategoryId,
+            vendorId:formData.get("vendorId"),stageId:formData.get("stageId"),dueDate:formData.get("dueDate"),
         amount: Number(formData.get("amount")),
         note: String(formData.get("note") ?? ""),
     };
@@ -99,7 +85,7 @@ export function EditExpenseDialog({expense, onUpdated}: EditExpenseDialogProps) 
     setIsSubmitting(false);
 
     if (!response.ok) {
-        alert("failed to update expense");
+        alert((await response.json()).message ?? "Failed to update expense");
         return;
     }
     const result = await response.json();
@@ -114,14 +100,14 @@ export function EditExpenseDialog({expense, onUpdated}: EditExpenseDialogProps) 
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={next=>{if(next)setSelectedCategoryId(expense.categoryId??"");setOpen(next);}}>
       <DialogTrigger asChild>
         <Button variant="outline" size="sm">
           Edit
         </Button>
       </DialogTrigger>
 
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Edit Expense</DialogTitle>
           <DialogDescription>
@@ -130,6 +116,7 @@ export function EditExpenseDialog({expense, onUpdated}: EditExpenseDialogProps) 
         </DialogHeader>
 
         <form onSubmit={handleSubmit} className="grid gap-4 py-4">
+<AssignmentFields expense={expense}/>
           <div className="grid gap-2">
             <Label htmlFor={`title-${expense.id}`}>Title</Label>
             <Input

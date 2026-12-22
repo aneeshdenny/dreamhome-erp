@@ -28,6 +28,7 @@ INSERT INTO "ExpensePayment" (id,amount,"expenseId","fundingSourceId","updatedAt
  VALUES ('direct',100.10,'one','family',now());
 SQL
 sql -f prisma/migrations/20261222090000_finance_precision/migration.sql
+sql -f prisma/migrations/20261222110000_expense_tracking/migration.sql
 node_modules/.bin/next start -H 127.0.0.1 -p 3192 >"$data/server.log" 2>&1 &
 pid=$!
 for i in {1..50}; do
@@ -46,3 +47,4 @@ UPDATE "LoanPayment" SET "paidAt"='2026-11-30 18:29:59.999' WHERE id='old';
 UPDATE "ExpensePayment" SET "paidAt"='2026-12-01 18:30:00';
 SQL
 node tests/reports.mjs || { tail -24 "$data/server.log"; exit 1; }
+node tests/expenses.mjs || { tail -22 "$data/server.log"; exit 1; }

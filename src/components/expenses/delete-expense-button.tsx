@@ -77,7 +77,7 @@ export function DeleteExpenseButton({
 
                         <AlertDialogDescription>
                             This action cannot be undone.
-                            The expense and all related data
+                            The expense, attached receipts, payments and related contributions
                             will be permanently removed.
                         </AlertDialogDescription>
                     </AlertDialogHeader>

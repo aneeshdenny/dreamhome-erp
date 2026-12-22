@@ -1,3 +1,4 @@
+import { DueReminders } from "@/components/due-reminders";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -241,6 +242,7 @@ export async function FinancialOverview({
           and show current balances. Contributions and funding use payment
           dates.
         </p>
+        {!detailed && <DueReminders/>}
         {r.pending > 0 && (
           <Link
             href="/contributions"

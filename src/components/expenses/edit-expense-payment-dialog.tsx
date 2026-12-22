@@ -1,4 +1,5 @@
 "use client";
+import {PaymentFields} from "@/components/payment-fields";
 
 import { FormEvent, useEffect, useState } from "react";
 import { Pencil } from "lucide-react";
@@ -82,7 +83,7 @@ export function EditExpensePaymentDialog({
         setFundingSources(
           sources.filter(
             (source) =>
-              source.isActive ||
+              (source.isActive && (source.type !== "HOME_LOAN" || source.loanId)) ||
               source.id === payment.fundingSource.id
           )
         );
@@ -116,6 +117,7 @@ export function EditExpensePaymentDialog({
   ) {
     event.preventDefault();
 
+    const paymentForm = new FormData(event.currentTarget);
     const numericAmount = Number(amount);
 
     if (!fundingSourceId) {
@@ -145,7 +147,7 @@ export function EditExpensePaymentDialog({
           },
           body: JSON.stringify({
             fundingSourceId,
-            amount: numericAmount,
+            amount: numericAmount,method:paymentForm.get("method"),reference:paymentForm.get("reference"),
             paidAt,
             note,
           }),
@@ -189,7 +191,7 @@ export function EditExpensePaymentDialog({
         </Button>
       </DialogTrigger>
 
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
             <DialogTitle>Edit Payment</DialogTitle>
@@ -198,7 +200,7 @@ export function EditExpensePaymentDialog({
               Update the funding source, payment
               amount, date, or notes.
             </DialogDescription>
-          </DialogHeader>
+          </DialogHeader><div className="grid gap-3"><PaymentFields payment={payment}/></div>
 
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">

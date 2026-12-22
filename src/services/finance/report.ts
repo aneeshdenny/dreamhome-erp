@@ -37,12 +37,18 @@ export const day = (date: Date) => localDay.format(date);
 export const percent = (part: Money, total: Money) =>
   total.gt(0) ? part.mul(100).div(total).toDecimalPlaces(2).toNumber() : null;
 
-export async function getReport(period: Period) {
+export function dateBounds(period: Period) {
   const { from, to } = period;
   const start = from ? new Date(from + "T00:00:00+05:30") : undefined;
   const end = to
     ? new Date(new Date(to + "T00:00:00+05:30").getTime() + 86400000)
     : undefined;
+  return {start,end};
+}
+
+export async function getReport(period:Period){
+  const {from,to}=period;
+  const {start,end}=dateBounds(period);
   const within = (date: Date) =>
     (!start || date >= start) && (!end || date < end);
   const { project, all, expenses, ledger, loans, sources } =

@@ -17,15 +17,15 @@ import {
 } from "@/components/ui/sheet";
 
 export function AppHeader() {
-    const pathname = usePathname();
-    const isActive = (href: string) => pathname ===href;
+  const pathname = usePathname();
+  const isActive = (href: string) => pathname === href;
   return (
     <header className="border-b bg-white">
       <div className="flex h-16 items-center justify-between px-6">
         <div className="flex items-center gap-3">
           <Sheet>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon">
+              <Button variant="ghost" size="icon" aria-label="Open navigation">
                 <Menu className="h-6 w-6" />
               </Button>
             </SheetTrigger>
@@ -33,98 +33,41 @@ export function AppHeader() {
             <SheetContent side="left" className="w-72">
               <SheetHeader>
                 <SheetTitle>
-                    <SheetClose asChild>
-                        <Link href="/" className="hover:opacity-70 transition-opacity">
-                            DreamHome ERP
-                        </Link>
-                    </SheetClose>
+                  <SheetClose asChild>
+                    <Link
+                      href="/"
+                      className="hover:opacity-70 transition-opacity"
+                    >
+                      DreamHome ERP
+                    </Link>
+                  </SheetClose>
                 </SheetTitle>
               </SheetHeader>
 
-              <nav className="mt-8 flex flex-col gap-2">
-                <SheetClose asChild>
-                    <Link href="/">
-                        <Button variant="ghost" className={`"w-full justify-start"
-                         ${isActive("/") ? "text-blue-600 font-semibold" : ""}`}>
-                            <span className="w-5 text-blue-600 font-bold">
-                                {isActive("/") ? "▶" : ""}
-                            </span>
-                            Dashboard
-                        </Button>
+              <nav
+                aria-label="Main navigation"
+                className="grid gap-1 overflow-y-auto p-3"
+              >
+                {[
+                  ["/", "Dashboard"],
+                  ["/expenses", "Expenses"],
+                  ["/construction", "Vendors & stages"],
+                  ["/funding-sources", "Funding Sources"],
+                  ["/loans", "Loans"],
+                  ["/contributions", "Contributions"],
+                  ["/reports", "Reports"],
+                  ["/settings", "Settings"],
+                ].map(([href, label]) => (
+                  <SheetClose key={href} asChild>
+                    <Link
+                      href={href}
+                      aria-current={isActive(href) ? "page" : undefined}
+                      className={`rounded-md px-4 py-2 text-sm font-medium hover:bg-zinc-100 ${isActive(href) ? "bg-teal-50 text-teal-800" : ""}`}
+                    >
+                      {label}
                     </Link>
-                </SheetClose>
-
-                <SheetClose asChild>
-                    <Link href="/expenses">
-                        <Button variant="ghost" className={`"w-full justify-start"
-                         ${isActive("/expenses") ? "text-blue-600 font-semibold" : ""}`}>
-                            <span className="w-5 text-blue-600 font-bold">
-                                {isActive("/expenses") ? "▶" : ""}
-                            </span>
-                            Expenses
-                        </Button>
-                    </Link>
-                </SheetClose>
-                
-                <SheetClose asChild>
-                    <Link href="/funding-sources">
-                        <Button variant="ghost" className={`"w-full justify-start"
-                         ${isActive("/funding-sources") ? "text-blue-600 font-semibold" : ""}`}>
-                            <span className="w-5 text-blue-600 font-bold">
-                                {isActive("/funding-sources") ? "▶" : ""}
-                            </span>
-                            Funding Sources
-                        </Button>
-                    </Link>
-                </SheetClose>
-
-              <SheetClose asChild>
-                    <Link href="/loans">
-                        <Button variant="ghost" className={`"w-full justify-start"
-                         ${isActive("/loans") ? "text-blue-600 font-semibold" : ""}`}>
-                            <span className="w-5 text-blue-600 font-bold">
-                                {isActive("/loans") ? "▶" : ""}
-                            </span>
-                            Loans
-                        </Button>
-                    </Link>
-                </SheetClose>
-
-              <SheetClose asChild>
-                    <Link href="/contributions">
-                        <Button variant="ghost" className={`"w-full justify-start"
-                         ${isActive("/contributions") ? "text-blue-600 font-semibold" : ""}`}>
-                            <span className="w-5 text-blue-600 font-bold">
-                                {isActive("/contributions") ? "▶" : ""}
-                            </span>
-                            Contributions
-                        </Button>
-                    </Link>
-                </SheetClose>
-
-              <SheetClose asChild>
-                    <Link href="/reports">
-                        <Button variant="ghost" className={`"w-full justify-start"
-                         ${isActive("/reports") ? "text-blue-600 font-semibold" : ""}`}>
-                            <span className="w-5 text-blue-600 font-bold">
-                                {isActive("/reports") ? "▶" : ""}
-                            </span>
-                            Reports
-                        </Button>
-                    </Link>
-                </SheetClose>
-
-              <SheetClose asChild>
-                    <Link href="/settings">
-                        <Button variant="ghost" className={`"w-full justify-start"
-                         ${isActive("/settings") ? "text-blue-600 font-semibold" : ""}`}>
-                            <span className="w-5 text-blue-600 font-bold">
-                                {isActive("/settings") ? "▶" : ""}
-                            </span>
-                            Settings
-                        </Button>
-                    </Link>
-                </SheetClose>
+                  </SheetClose>
+                ))}
               </nav>
             </SheetContent>
           </Sheet>
@@ -132,9 +75,9 @@ export function AppHeader() {
           <Link
             href="/"
             className="text-xl font-bold hover:opacity-80 transition-opacity"
-            >
-                DreamHome ERP
-            </Link>
+          >
+            DreamHome ERP
+          </Link>
         </div>
       </div>
     </header>

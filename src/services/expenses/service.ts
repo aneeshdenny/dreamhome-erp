@@ -1,122 +1,55 @@
-import { D } from "@/services/finance/money";
 import { prisma } from "@/lib/prisma";
+import { InvalidEntry, D } from "@/services/finance/money";
+import { assignments, expenseRelations, type TrackingInput } from "./tracking";
+import { currentProject } from "@/services/finance/service";
 
-
-export type CreateExpenseInput = {
-    title: string;
-    categoryId?: string;
-    amount: number;
-    note?: string;
+export type CreateExpenseInput = TrackingInput & {
+  title: string;
+  categoryId?: string;
+  amount: number;
+  note?: string;
 };
+export type UpdateExpenseInput = CreateExpenseInput;
 
-export type UpdateExpenseInput = {
-    title: string;
-    categoryId?: string;
-    amount: number;
-    note?: string;
-};
-
-export async function getExpenses() {
-    return prisma.expense.findMany({
-        orderBy: {
-            createdAt: "desc",
-        },
-        include: {
-            category: true,
-            project: true,
-            contributions: {
-                include: {
-                    person: true,
-                },
-            },
-
-            payments: {
-                orderBy: {
-                    paidAt: "desc",
-                },
-                include: {
-                    fundingSource: true,
-                },
-            },
-        },
-    });
+export function getExpenses() {
+  return prisma.expense.findMany({
+    orderBy: { createdAt: "desc" },
+    include: expenseRelations,
+  });
 }
 
 export async function createExpense(input: CreateExpenseInput) {
-    const project = await prisma.project.findFirst({
-        orderBy: {
-            createdAt: "asc",
-        },
-    });
-
-    if(!project) {
-        throw new Error("No project found. Please create a project first.");
-    }
-
-    return prisma.expense.create({
-        data: {
-            title: input.title,
-            amount: input.amount,
-            paidAmount: 0,
-            dueAmount: input.amount,
-            note: input.note,
-            projectId:project.id,
-            categoryId: input.categoryId || null,
-        },
-        include: {
-            category: true,
-            project: true,
-            payments: {
-                orderBy: {
-                    paidAt: "desc",
-                },
-                include: {
-                    fundingSource: true,
-                },
-            },
-        },
-    });
+  const project = await currentProject();
+  if (!project) throw new InvalidEntry("Create a project in Settings first.");
+  return prisma.expense.create({
+    data: {
+      ...input,
+      ...(await assignments(input, project.id)),
+      title: input.title.trim(),
+      paidAmount: 0,
+      dueAmount: input.amount,
+      projectId: project.id,
+      categoryId: input.categoryId || null,
+    },
+    include: expenseRelations,
+  });
 }
 
-export async function updateExpense(
-    id: string,
-    input: UpdateExpenseInput
-) {
-    const expense = await prisma.expense.findUniqueOrThrow({where: {id}});
-    if (expense.paidAmount.gt(input.amount)) throw new Error("Amount cannot be below payments");
-    const dueAmount = new D(input.amount).minus(expense.paidAmount);
-
-    return prisma.expense.update({
-        where: {
-            id, paidAmount: expense.paidAmount,
-        },
-        data: {
-            title: input.title,
-            amount: input.amount,
-
-            dueAmount,
-            note: input.note,
-            categoryId: input.categoryId || null,
-        },
-        include:{
-            category: true,
-            project: true,
-            contributions: {
-                include: {
-                    person: true,
-                },
-            },
-            payments: {
-                orderBy: {
-                    paidAt: "desc",
-                },
-                include: {
-                    fundingSource: true,
-                },
-            },
-        },
-
-    });
+export async function updateExpense(id: string, input: UpdateExpenseInput) {
+  const expense = await prisma.expense.findUniqueOrThrow({ where: { id } });
+  if (expense.paidAmount.gt(input.amount))
+    throw new InvalidEntry("Amount cannot be below payments.");
+  return prisma.expense.update({
+    where: { id, paidAmount: expense.paidAmount },
+    data: {
+      ...input,
+      ...(await assignments(input, expense.projectId)),
+      title: input.title.trim(),
+      dueAmount: new D(input.amount).minus(expense.paidAmount),
+      categoryId: input.categoryId || null,
+    },
+    include: expenseRelations,
+  });
 }
 
 export async function deleteExpense(id: string) {

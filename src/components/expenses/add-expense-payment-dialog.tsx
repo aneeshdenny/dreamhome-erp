@@ -1,4 +1,5 @@
 "use client";
+import {PaymentFields} from "@/components/payment-fields";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -104,6 +105,7 @@ export function AddExpensePaymentDialog({
   ) {
     event.preventDefault();
 
+    const paymentForm = new FormData(event.currentTarget);
     const numericAmount = Number(amount);
 
     if (!fundingSourceId) {
@@ -132,7 +134,7 @@ export function AddExpensePaymentDialog({
         body: JSON.stringify({
           expenseId,
           fundingSourceId,
-          amount: numericAmount,
+          amount: numericAmount,method:paymentForm.get("method"),reference:paymentForm.get("reference"),
           paidAt,
           note: note.trim() || undefined,
         }),
@@ -169,7 +171,7 @@ export function AddExpensePaymentDialog({
         </Button>
       </DialogTrigger>
 
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>Add Payment</DialogTitle>
 
@@ -182,7 +184,7 @@ export function AddExpensePaymentDialog({
           Remaining due: ₹{remainingDue.toLocaleString("en-IN")}
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4"><PaymentFields/>
           <div className="space-y-2">
             <Label>Funding Source</Label>
 

@@ -1,4 +1,4 @@
-import { plain } from "@/services/finance/money";
+import { plain, InvalidEntry, failure } from "@/services/finance/money";
 import { NextResponse } from "next/server";
 import { createExpense, getExpenses } from "@/services/expenses/service";
 
@@ -11,6 +11,7 @@ export async function GET() {
             data: plain(expenses),
         });
     } catch (error) {
+        if(error instanceof InvalidEntry) return failure(error);
         console.error("Expenses fetch error:", error);
 
         return NextResponse.json({
@@ -42,7 +43,7 @@ export async function POST(request: Request) {
         }
 
         const expense = await createExpense({
-            title: body.title,
+            title: body.title, vendorId:body.vendorId,stageId:body.stageId,dueDate:body.dueDate,
             categoryId: body.categoryId,
             amount,
             note: body.note,
@@ -58,6 +59,7 @@ export async function POST(request: Request) {
             }
         );
     } catch (error) {
+        if(error instanceof InvalidEntry) return failure(error);
         console.error("Expense create error:", error);
 
         return NextResponse.json(

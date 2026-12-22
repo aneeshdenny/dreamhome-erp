@@ -12,6 +12,8 @@ datasource db {
 }
 
 model Project {
+  vendors Vendor[]
+  stages ConstructionStage[]
   id String @id @default(cuid())
   name String
   description String?
@@ -25,6 +27,16 @@ model Project {
 }
 
 model Expense {
+  dueDate DateTime? @db.Date
+  vendorId String?
+  vendor Vendor? @relation(fields: [vendorId], references: [id], onDelete: Restrict)
+  stageId String?
+  stage ConstructionStage? @relation(fields: [stageId], references: [id], onDelete: Restrict)
+  receipts Receipt[]
+  @@index([vendorId])
+  @@index([stageId])
+  @@index([dueDate])
+
   id String @id @default(cuid())
   title String
   amount Decimal @db.Decimal(15, 2)
@@ -90,6 +102,8 @@ model Loan {
 }
 
 model LoanPayment {
+  method PaymentMethod?
+  reference String? @db.VarChar(120)
   principal Decimal? @db.Decimal(15, 2)
   id String @id @default(cuid())
   amount Decimal @db.Decimal(15, 2)
@@ -129,6 +143,8 @@ model FundingSource {
 }
 
 model ExpensePayment {
+  method PaymentMethod?
+  reference String? @db.VarChar(120)
   predatesReconciliation Boolean @default(false)
   id              String   @id @default(cuid())
   amount          Decimal @db.Decimal(15, 2)
@@ -146,3 +162,53 @@ model ExpensePayment {
 }
 
 
+
+enum PaymentMethod {
+  CASH
+  UPI
+  BANK_TRANSFER
+  CARD
+  CHEQUE
+  OTHER
+}
+
+enum StageStatus {
+  PLANNED
+  IN_PROGRESS
+  COMPLETED
+}
+
+model Vendor {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields:[projectId], references:[id])
+  name String
+  contractor Boolean @default(false)
+  phone String?
+  trade String?
+  expenses Expense[]
+  @@unique([projectId,name])
+}
+
+model ConstructionStage {
+  id String @id @default(cuid())
+  projectId String
+  project Project @relation(fields:[projectId], references:[id])
+  name String
+  status StageStatus @default(PLANNED)
+  budget Decimal? @db.Decimal(15,2)
+  expenses Expense[]
+  @@unique([projectId,name])
+}
+
+model Receipt {
+  id String @id @default(cuid())
+  expenseId String
+  expense Expense @relation(fields:[expenseId], references:[id], onDelete:Cascade)
+  name String
+  mime String
+  size Int
+  content Bytes
+  createdAt DateTime @default(now())
+  @@index([expenseId])
+}

@@ -1,3 +1,4 @@
+import { paymentInfo } from "@/services/expenses/tracking";
 import { plain } from "@/services/finance/money";
 import { NextRequest, NextResponse } from "next/server";
 
@@ -46,7 +47,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
                 fundingSourceId: body.fundingSourceId,
                 amount,
                 paidAt: body.paidAt ? new Date(body.paidAt) : undefined,
-                note: body.note,
+                note: body.note, ...paymentInfo(body),
             }
         );
 

@@ -1,4 +1,4 @@
-import { plain } from "@/services/finance/money";
+import { plain, InvalidEntry, failure } from "@/services/finance/money";
 import { NextResponse } from "next/server";
 import { updateExpense, deleteExpense } from "@/services/expenses/service";
 
@@ -31,7 +31,7 @@ export async function PUT(
         }
 
         const expense = await updateExpense(id, {
-            title: body.title,
+            title: body.title, vendorId:body.vendorId,stageId:body.stageId,dueDate:body.dueDate,
             categoryId: body.categoryId,
             amount,
             note: body.note,
@@ -42,6 +42,7 @@ export async function PUT(
             data: plain(expense),
         });
     } catch (error) {
+        if(error instanceof InvalidEntry) return failure(error);
         console.error("Expense Update error:", error);
 
         return NextResponse.json(
@@ -69,6 +70,7 @@ export async function DELETE(
         });
 
     } catch (error) {
+        if(error instanceof InvalidEntry) return failure(error);
         console.error("Expense delete error", error);
         const message  = error instanceof Error ? error.message : "Failed to delete expense";
         return NextResponse.json(

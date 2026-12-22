@@ -25,6 +25,16 @@ Use Node.js 22.12 or later in the 22.x series, npm, and a dedicated PostgreSQL d
 
 ## Financial records
 
+### Expenses and construction
+
+Run `npx prisma migrate deploy` and `npx prisma generate` before starting the updated application. Back up your database before upgrading. The tracking migration leaves earlier bills, payments and repayments unassigned until edited.
+
+- Open **Vendors & stages** to add and edit supplier or contractor contact details, trade, stage status and stage budget. Each entry shows billed, paid and outstanding amounts and links to its expenses.
+- Assign a vendor, stage and optional due date while adding or editing an expense. The dashboard and expenses page show in-app reminders for overdue balances and bills due today through the next seven calendar days in IST. No email or SMS is sent.
+- Search titles, notes, vendors, stages, categories, receipt names and payment references. Combine recorded-date, payment, attachment and assignment filters. Sorting and pagination use 15 expenses per page.
+- Open a saved expense to attach, download or remove PDF, PNG and JPEG receipts up to 5 MiB each. PostgreSQL stores attachment bytes. Deleting an expense deletes its receipts. Use only trusted files. File type checks do not scan for malware. The application has no login yet, so keep it on a trusted network.
+- For expense payments and loan repayments choose cash, UPI, bank transfer, card, cheque or other. Only record a transaction reference, never payment credentials.
+
 ### Loans and family contributions
 
 1. Before upgrading an existing installation, back up PostgreSQL and pause writes. Run `npx prisma migrate deploy`, `npx prisma generate` and rebuild before resuming. Money columns convert to decimal rupees with two places. Check the rounded balances against your records.

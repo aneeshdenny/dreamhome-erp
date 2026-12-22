@@ -1,9 +1,11 @@
+import type { PaymentInfo } from "@/lib/tracking";
+import { expenseRelations } from "@/services/expenses/tracking";
 import { amount } from "@/services/finance/money";
 import { lockSource, checkFunds } from "@/services/finance/loans";
 import { prisma } from "@/lib/prisma";
 import { Prisma } from "@prisma/client";
 
-export type CreateExpensePaymentInput = {
+export type CreateExpensePaymentInput = PaymentInfo & {
   expenseId: string;
   fundingSourceId: string;
   amount: number;
@@ -11,7 +13,7 @@ export type CreateExpensePaymentInput = {
   note?: string;
 };
 
-export type UpdateExpensePaymentInput = {
+export type UpdateExpensePaymentInput = PaymentInfo & {
   fundingSourceId: string;
   amount: number;
   paidAt?: Date;
@@ -85,7 +87,7 @@ async function changePayment(change: Change) {
         );
       }
       const data = {
-        amount: input.amount,
+        amount: input.amount,method:input.method,reference:input.reference,
         paidAt: input.paidAt,
         fundingSourceId: source.id,
         note: input.note?.trim() || null,
@@ -97,15 +99,7 @@ async function changePayment(change: Change) {
     return tx.expense.update({
       where: { id: expenseId },
       data: { paidAmount: paid, dueAmount: expense.amount.minus(paid) },
-      include: {
-        project: true,
-        category: true,
-        contributions: { include: { person: true } },
-        payments: {
-          orderBy: { paidAt: "desc" },
-          include: { fundingSource: true },
-        },
-      },
+      include:expenseRelations,
     });
   });
 }

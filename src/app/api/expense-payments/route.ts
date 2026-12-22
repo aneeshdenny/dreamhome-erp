@@ -1,3 +1,4 @@
+import { paymentInfo } from "@/services/expenses/tracking";
 import { plain } from "@/services/finance/money";
 import { NextResponse } from "next/server";
 
@@ -50,7 +51,7 @@ export async function POST(request: Request) {
             fundingSourceId: body.fundingSourceId,
             amount: Number(body.amount),
             paidAt: body.paidAt ? new Date(body.paidAt) : undefined,
-            note: body.note,
+            note: body.note, ...paymentInfo(body),
         });
 
         return NextResponse.json(

@@ -1,4 +1,5 @@
-export type ExpensePayment = {
+import type { PaymentInfo } from "@/lib/tracking";
+export type ExpensePayment = PaymentInfo & {
   id: string;
   amount: number;
   paidAt: string | Date;
@@ -8,11 +9,16 @@ export type ExpensePayment = {
     id: string;
     name: string;
     type: "HOME_LOAN" | "CONTRIBUTOR";
-    isActive: boolean;
+    isActive: boolean; loanId?: string|null;
   };
 };
 
+export type Receipt={id:string;name:string;size:number};
 export type Expense = {
+  vendorId?:string|null; vendor?:{name:string;phone:string|null}|null;
+  stageId?:string|null;stage?:{name:string}|null;
+  dueDate?:Date|string|null;
+  receipts?:Receipt[];
   id: string;
   title: string;
   amount: number;

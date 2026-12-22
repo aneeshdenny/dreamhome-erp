@@ -1,3 +1,4 @@
+import { PaymentFields,PaymentLabel } from "@/components/payment-fields";
 import {
   Field,
   FinancePage,
@@ -156,7 +157,7 @@ export default async function LoansPage() {
             <Ledger
               labels={[
                 "Paid on",
-                "Contributor",
+                "Contributor","Method / reference",
                 "Principal",
                 "Interest",
                 "Repayment",
@@ -165,7 +166,7 @@ export default async function LoansPage() {
                 id: p.id,
                 cells: [
                   p.paidAt.toLocaleDateString("en-IN", { timeZone: "UTC" }),
-                  p.person.name,
+                  p.person.name,<PaymentLabel key={p.id} payment={p}/>,
                   p.principal ? money(p.principal) : "Pending",
                   p.principal ? money(p.amount.minus(p.principal)) : "Pending",
                   money(p.amount),
@@ -233,7 +234,7 @@ export default async function LoansPage() {
                     label="Total repayment"
                     value={loan.emiAmount}
                   />
-                  <Interest />
+                  <Interest /><PaymentFields/>
                 </FinanceForm>
               </details>
             )}

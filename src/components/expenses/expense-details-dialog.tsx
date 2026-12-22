@@ -1,4 +1,6 @@
 "use client";
+import {Receipts} from "./receipts";
+import {PaymentLabel} from "@/components/payment-fields";
 
 import {
   Dialog,
@@ -63,7 +65,7 @@ export function ExpenseDetailsDialog({
   
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl">
+      <DialogContent className="sm:max-w-2xl max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
             Expense Details
@@ -136,6 +138,8 @@ export function ExpenseDetailsDialog({
               {currentExpense.note || "-"}
             </p>
           </div>
+          <p className="text-sm">Vendor: {currentExpense.vendor?.name??"Unassigned"} {currentExpense.vendor?.phone} · Stage: {currentExpense.stage?.name??"Unassigned"} · Due: {currentExpense.dueDate?new Date(currentExpense.dueDate).toISOString().slice(0,10):"No date"}</p>
+          <Receipts expense={currentExpense} update={handleExpenseRefresh}/>
           <div className="border-t pt-4">
             <div className="mb-3 flex items-center justify-between">
               <div>
@@ -143,7 +147,7 @@ export function ExpenseDetailsDialog({
                   Payment History
                 </h3>
                 <p className="text-sm text-muted-foreground">
-                  Payments recorded for this expenses.
+                  Payments recorded for this expense.
                 </p>
               </div>
               <AddExpensePaymentDialog
@@ -192,7 +196,7 @@ export function ExpenseDetailsDialog({
                     <div className="mt-2 text-sm text-muted-foreground">
                       {formatDate(payment.paidAt)}
                     </div>
-                    {payment.note && (
+                    <PaymentLabel payment={payment}/>{payment.note && (
                       <p className="mt-2 text-sm">
                         {payment.note}
                       </p>

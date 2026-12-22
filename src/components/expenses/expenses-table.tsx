@@ -34,7 +34,7 @@ export function ExpensesTable({ expenses }: ExpensesTableProps) {
         <TableHeader>
           <TableRow>
             <TableHead>Title</TableHead>
-            <TableHead>Category</TableHead>
+            <TableHead>Category</TableHead><TableHead>Vendor / stage</TableHead><TableHead>Due date</TableHead>
             <TableHead className="text-right">Amount</TableHead>
             <TableHead className="text-right">Paid</TableHead>
             <TableHead className="text-right">Due</TableHead>
@@ -49,12 +49,15 @@ export function ExpensesTable({ expenses }: ExpensesTableProps) {
               className="cursor-pointer hover:bg-zinc-50"
             >
               <TableCell className="font-medium">
-                {expense.title}
+                <button className="text-left hover:underline" type="button">{expense.title}</button>
+                {!!expense.receipts?.length && <span className="block text-xs text-teal-700">Receipts · {expense.receipts.length}</span>}
               </TableCell>
 
               <TableCell>
                 {expense.category?.name ?? "-"}
               </TableCell>
+              <TableCell>{expense.vendor?.name??"—"}<span className="block text-xs text-zinc-500">{expense.stage?.name??"—"}</span></TableCell>
+              <TableCell>{expense.dueDate?new Date(expense.dueDate).toISOString().slice(0,10):"—"}</TableCell>
 
               <TableCell className="text-right">
                 {formatCurrency(expense.amount)}

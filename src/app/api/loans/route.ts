@@ -1,3 +1,4 @@
+import { paymentInfo } from "@/services/expenses/tracking";
 import { prisma } from "@/lib/prisma";
 import { currentProject } from "@/services/finance/service";
 import {
@@ -111,7 +112,7 @@ export async function POST(request: Request) {
         throw new InvalidEntry("Choose a payer and a valid date.");
       }
       return tx.loanPayment.create({
-        data: { loanId, amount: total, principal, paidAt, personId: person.id },
+        data: { loanId, amount: total, principal, paidAt, personId: person.id,...paymentInfo(body) },
       });
     });
     return Response.json(

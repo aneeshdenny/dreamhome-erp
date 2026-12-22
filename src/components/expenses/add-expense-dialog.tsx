@@ -1,4 +1,5 @@
 "use client";
+import {AssignmentFields} from "./assignment-fields";
 
 import { useRouter } from "next/navigation";
 import { useState, useEffect } from "react";
@@ -60,15 +61,16 @@ export function AddExpenseDialog() {
         const payload = {
             title: String(formData.get("title")),
             categoryId: selectedCategoryId,
+            vendorId:formData.get("vendorId"),stageId:formData.get("stageId"),dueDate:formData.get("dueDate"),
             amount: Number(formData.get("amount")),
             note: String(formData.get("note") ?? ""),
         };
 
         setIsSubmitting(true);
-        console.log("Selected Category:", selectedCategoryId);
 
-        console.log(payload);
-        const response = await fetch("api/expenses", {
+
+
+        const response = await fetch("/api/expenses", {
             method: "POST",
             headers: {
                 "Content-Type": "application/json",
@@ -79,10 +81,11 @@ export function AddExpenseDialog() {
         setIsSubmitting(false);
 
         if (!response.ok) {
-            alert("Failed to save expense");
+            alert((await response.json()).message ?? "Failed to save expense");
             return;
         }
 
+        setselectedCategoryId("");
         setOpen(false);
         router.refresh();
     }
@@ -129,7 +132,7 @@ export function AddExpenseDialog() {
                 <Button>+ Add Expense</Button>
             </DialogTrigger>
 
-            <DialogContent>
+            <DialogContent className="max-h-[90dvh] overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Add Expense</DialogTitle>
                     <DialogDescription>
@@ -138,6 +141,7 @@ export function AddExpenseDialog() {
                 </DialogHeader>
 
                 <form onSubmit={handleSubmit} className="grid gap-4 py-4">
+<AssignmentFields />
                     <div className="grid gap-2">
                         <Label htmlFor="title">Title</Label>
                         <Input name="title" id="title" placeholder="e.g. Cement Purchase" required />
@@ -193,7 +197,7 @@ export function AddExpenseDialog() {
                 </form>
             </DialogContent>
             <Dialog open={categoryDialogOpen} onOpenChange={setCategoryDialogOpen}>
-                <DialogContent>
+                <DialogContent className="max-h-[90dvh] overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>Add New Category</DialogTitle>
                         <DialogDescription>
