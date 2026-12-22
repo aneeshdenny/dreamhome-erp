@@ -1,3 +1,4 @@
+import {protect} from "@/lib/auth"
 import { plain, InvalidEntry, failure } from "@/services/finance/money";
 import { NextResponse } from "next/server";
 import { updateExpense, deleteExpense } from "@/services/expenses/service";
@@ -8,7 +9,7 @@ type RouteParams = {
     }>;
 };
 
-export async function PUT(
+async function handlePUT(
     request: Request,
     { params }: RouteParams
 ) {
@@ -57,7 +58,7 @@ export async function PUT(
     }
 }
 
-export async function DELETE(
+async function handleDELETE(
     request: Request,
     { params }: RouteParams
 ) {
@@ -72,7 +73,7 @@ export async function DELETE(
     } catch (error) {
         if(error instanceof InvalidEntry) return failure(error);
         console.error("Expense delete error", error);
-        const message  = error instanceof Error ? error.message : "Failed to delete expense";
+        const message  = error instanceof Error && error.name==='Error' ? error.message : "Failed to delete expense";
         return NextResponse.json(
             {
                 success: false,
@@ -84,3 +85,6 @@ export async function DELETE(
         );
     }
 }
+export const PUT=protect("EDITOR",handlePUT)
+
+export const DELETE=protect("ADMIN",handleDELETE)

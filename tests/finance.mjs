@@ -1,3 +1,4 @@
+import {fetch} from "./session.mjs"
 import assert from "node:assert/strict";
 const base = "http://127.0.0.1:3192/";
 async function api(path, data, expected = 200, method = data ? "POST" : "GET") {
@@ -27,6 +28,9 @@ assert.equal((await summary()).totalContributions, 325.5);
 assert.equal((await summary()).pendingMatches, 1);
 const added = direct.payments.find((p) => p.id !== "direct");
 await api("expense-payments/" + added.id, undefined, 200, "DELETE");
+await api("restore",{kind:"payment",id:added.id})
+assert.equal((await summary()).totalContributions,325.5)
+await api("expense-payments/"+added.id,undefined,200,"DELETE")
 await api("contributions", { kind: "match", id: "c1", paymentId: "direct" });
 await api("contributions", { kind: "import", id: "c2" });
 await api("contributions", { kind: "import", id: "c2" }, 400);

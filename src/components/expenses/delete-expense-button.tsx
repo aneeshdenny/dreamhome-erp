@@ -76,9 +76,9 @@ export function DeleteExpenseButton({
                             </AlertDialogTitle>
 
                         <AlertDialogDescription>
-                            This action cannot be undone.
+                            An administrator can restore this expense.
                             The expense, attached receipts, payments and related contributions
-                            will be permanently removed.
+                            will be archived.
                         </AlertDialogDescription>
                     </AlertDialogHeader>
 

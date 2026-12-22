@@ -1,3 +1,4 @@
+import {requirePage} from "@/lib/auth"
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { currentProject } from "@/services/finance/service";
@@ -90,6 +91,7 @@ function Entry({
 }
 
 export default async function Construction() {
+ await requirePage("VIEWER");
   const project = await currentProject();
   if (!project)
     return (
@@ -99,7 +101,7 @@ export default async function Construction() {
     );
   const projectId = project.id;
   const include = {
-    expenses: { select: { amount: true, paidAmount: true } },
+    expenses: {where:{deletedAt:null}, select: { amount: true, paidAmount: true } },
   } as const;
   const [vendors, stages] = await prisma.$transaction([
     prisma.vendor.findMany({

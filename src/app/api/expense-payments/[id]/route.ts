@@ -1,3 +1,4 @@
+import {protect} from "@/lib/auth"
 import { paymentInfo } from "@/services/expenses/tracking";
 import { plain } from "@/services/finance/money";
 import { NextRequest, NextResponse } from "next/server";
@@ -10,7 +11,7 @@ type RouteContext = {
     }>;
 };
 
-export async function PUT(request: NextRequest, context: RouteContext) {
+async function handlePUT(request: NextRequest, context: RouteContext) {
     try {
         const { id } = await context.params;
         const body = await request.json();
@@ -56,7 +57,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
             data: plain(updatedExpense),
         });
     } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to update payment";
+        const message = error instanceof Error && error.name==='Error' ? error.message : "Failed to update payment";
 
         return NextResponse.json(
             {
@@ -70,7 +71,7 @@ export async function PUT(request: NextRequest, context: RouteContext) {
     }
 }
 
-export async function DELETE(
+async function handleDELETE(
     _request: NextRequest,
     context: RouteContext
 ) {
@@ -83,7 +84,7 @@ export async function DELETE(
             data: plain(updatedExpense),
         });
     } catch (error) {
-        const message = error instanceof Error ? error.message : "Failed to delete payment";
+        const message = error instanceof Error && error.name==='Error' ? error.message : "Failed to delete payment";
 
         return NextResponse.json(
             {
@@ -96,3 +97,6 @@ export async function DELETE(
         );
     }
 }
+export const PUT=protect("EDITOR",handlePUT)
+
+export const DELETE=protect("ADMIN",handleDELETE)

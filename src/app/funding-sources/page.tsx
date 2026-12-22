@@ -1,3 +1,4 @@
+import {requirePage} from "@/lib/auth"
 import Link from "next/link";
 import { plain } from "@/services/finance/money";
 import { getFundingSources } from "@/services/funding-sources/service";
@@ -7,6 +8,7 @@ import { AddFundingSourceDialog } from "@/components/funding-sources/add-funding
 export const dynamic = "force-dynamic";
 
 export default async function FundingSourcesPage() {
+ await requirePage("VIEWER");
   const fundingSources = await getFundingSources();
 
   const totalSources = fundingSources.length;
@@ -33,7 +35,7 @@ export default async function FundingSourcesPage() {
           </p>
         </div>
 
-        <AddFundingSourceDialog />
+        <div className="contents" data-write><AddFundingSourceDialog /></div>
       </div>
 
       <div className="grid gap-4 md:grid-cols-4">

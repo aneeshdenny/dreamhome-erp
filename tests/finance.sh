@@ -29,6 +29,9 @@ INSERT INTO "ExpensePayment" (id,amount,"expenseId","fundingSourceId","updatedAt
 SQL
 sql -f prisma/migrations/20261222090000_finance_precision/migration.sql
 sql -f prisma/migrations/20261222110000_expense_tracking/migration.sql
+sql -f prisma/migrations/20261222130000_security/migration.sql
+export ADMIN_EMAIL=admin@example.test ADMIN_PASSWORD=$(openssl rand -hex 20)
+node_modules/.bin/tsx scripts/create-admin.ts
 node_modules/.bin/next start -H 127.0.0.1 -p 3192 >"$data/server.log" 2>&1 &
 pid=$!
 for i in {1..50}; do
@@ -48,3 +51,17 @@ UPDATE "ExpensePayment" SET "paidAt"='2026-12-01 18:30:00';
 SQL
 node tests/reports.mjs || { tail -24 "$data/server.log"; exit 1; }
 node tests/expenses.mjs || { tail -22 "$data/server.log"; exit 1; }
+
+node tests/security.mjs || { tail -22 "$data/server.log"; exit 1; }
+export BACKUP_DIR="$data/backup-test"
+node scripts/backup.mjs --scheduled
+node scripts/backup.mjs --scheduled
+dumps=("$BACKUP_DIR"/*/*.dump)
+test "${#dumps[@]}" -eq 1
+sql -c 'CREATE DATABASE restored'
+pg_restore -e -h "$data" -p 59191 -U finance_test -d restored "${dumps[0]}"
+for table in Receipt AuditLog Expense AppUser; do
+  query="SELECT count(*) FROM \"$table\""
+  test "$(sql -Atc "$query")" = "$(psql -XAt -h "$data" -p 59191 -U finance_test -d restored -c "$query")"
+done
+echo "PASS: scheduled backup, duplicate suppression and full PostgreSQL restore"

@@ -1,3 +1,4 @@
+import {requirePage} from "@/lib/auth"
 import { PaymentFields,PaymentLabel } from "@/components/payment-fields";
 import {
   Field,
@@ -47,6 +48,7 @@ function Interest() {
 }
 
 export default async function LoansPage() {
+ await requirePage("VIEWER");
   const project = await currentProject();
   if (!project)
     return (
@@ -58,7 +60,7 @@ export default async function LoansPage() {
     loanList(project.id),
     prisma.fundingSource.findMany({
       where: { projectId: project.id, type: "HOME_LOAN", loanId: null },
-      include: { payments: true },
+      include: { payments:{where:{deletedAt:null,expense:{deletedAt:null},}} },
     }),
     prisma.person.findMany({ orderBy: { name: "asc" } }),
   ]);

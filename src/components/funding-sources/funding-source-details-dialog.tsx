@@ -130,14 +130,14 @@ export function FundingSourceDetailsDialog({
           </div>
 
           <div className="flex justify-end gap-2 border-t pt-4">
-            <EditFundingSourceDialog
+            <div className="contents" data-write><EditFundingSourceDialog
                 fundingSource={fundingSource}
                 onUpdated={(updatedFundingSource) => {
                     onFundingSourceUpdated(updatedFundingSource);
                 }}
-            />
+            /></div>
 
-            <Button variant="secondary" onClick={handleToggleStatus}>
+            <Button data-write variant="secondary" onClick={handleToggleStatus}>
                 {fundingSource.isActive ? "Deactivate" : "Activate"}
             </Button>
           </div>

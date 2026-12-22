@@ -88,11 +88,11 @@ export function DeleteExpensePaymentButton({
           </AlertDialogTitle>
 
           <AlertDialogDescription>
-            This will delete the payment of ₹
+            This will archive the payment of ₹
             {paymentAmount.toLocaleString("en-IN")} from{" "}
             {fundingSourceName}. The expense paid and
             due amounts will be recalculated
-            automatically.
+            automatically. An administrator can restore it.
           </AlertDialogDescription>
         </AlertDialogHeader>
 

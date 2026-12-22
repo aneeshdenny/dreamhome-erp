@@ -7,7 +7,7 @@ import { D } from "@/services/finance/money";
 export async function DueReminders() {
   const { start, end } = dueWindow();
   const bills = await prisma.expense.findMany({
-    where: { dueDate: { lte: end }, dueAmount: { gt: 0 } },
+    where: {deletedAt:null, dueDate: { lte: end }, dueAmount: { gt: 0 } },
     select: { dueDate: true, dueAmount: true },
   });
   const overdue = bills.filter((b) => b.dueDate! < start);

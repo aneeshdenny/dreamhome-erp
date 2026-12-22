@@ -1,8 +1,9 @@
+import {protect} from "@/lib/auth"
 import { plain, failure, InvalidEntry } from "@/services/finance/money";
 import { NextResponse } from "next/server";
 import { createFundingSource, getFundingSources } from "@/services/funding-sources/service";
 
-export async function GET() {
+async function handleGET() {
     try {
         const fundingSources = await getFundingSources();
 
@@ -25,7 +26,7 @@ export async function GET() {
     }
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
     try {
         const body = await request.json();
 
@@ -70,3 +71,6 @@ export async function POST(request: Request) {
         );
     }
 }
+export const GET=protect("VIEWER",handleGET)
+
+export const POST=protect("EDITOR",handlePOST)

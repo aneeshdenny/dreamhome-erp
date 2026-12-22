@@ -1,3 +1,4 @@
+import {protect} from "@/lib/auth"
 import { plain } from "@/services/finance/money";
 import { failure, InvalidEntry } from "@/services/finance/money";
 import { NextResponse } from "next/server";
@@ -6,7 +7,7 @@ import {
     toggleFundingSourceStatus,
 } from "@/services/funding-sources/service";
 
-export async function PUT(
+async function handlePUT(
     request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
@@ -39,7 +40,7 @@ export async function PUT(
     }
 }
 
-export async function PATCH(
+async function handlePATCH(
     request: Request,
     { params }: { params: Promise<{ id: string }>}
 ) {
@@ -70,3 +71,6 @@ export async function PATCH(
         );
     }
 }
+export const PUT=protect("EDITOR",handlePUT)
+
+export const PATCH=protect("EDITOR",handlePATCH)

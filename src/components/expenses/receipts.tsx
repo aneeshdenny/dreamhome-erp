@@ -15,7 +15,7 @@ export function Receipts({
   const files = expense.receipts ?? [];
   const url = "/api/expenses/" + expense.id + "/receipts";
   async function save(form?: HTMLFormElement, remove?: Receipt) {
-    if (busy || (remove && !confirm("Permanently remove " + remove.name + "?")))
+    if (busy || (remove && !confirm("Archive " + remove.name + "?")))
       return;
     setBusy(true);
     setError("");
@@ -56,7 +56,7 @@ export function Receipts({
           >
             {file.name} · {Math.ceil(file.size / 1024)} KB
           </a>
-          <button
+          <button data-admin
             type="button"
             className="text-red-700"
             disabled={busy}
@@ -66,7 +66,7 @@ export function Receipts({
           </button>
         </div>
       ))}
-      <form
+      <form data-write
         className="flex flex-wrap gap-2"
         onSubmit={(e) => {
           e.preventDefault();

@@ -60,7 +60,7 @@ export function AppHeader() {
                 ].map(([href, label]) => (
                   <SheetClose key={href} asChild>
                     <Link
-                      href={href}
+                      href={href} data-admin={href==="/settings"?true:undefined}
                       aria-current={isActive(href) ? "page" : undefined}
                       className={`rounded-md px-4 py-2 text-sm font-medium hover:bg-zinc-100 ${isActive(href) ? "bg-teal-50 text-teal-800" : ""}`}
                     >

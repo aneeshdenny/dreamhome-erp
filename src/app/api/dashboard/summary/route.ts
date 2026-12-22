@@ -1,7 +1,8 @@
+import {protect} from "@/lib/auth"
 import { plain } from "@/services/finance/money";
 import { summary } from "@/services/finance/service";
 
-export async function GET() {
+async function handleGET() {
   try {
     return Response.json({ success: true, data: plain(await summary()) });
   } catch (error) {
@@ -9,3 +10,5 @@ export async function GET() {
     return Response.json({ success: false, message: "Failed to load dashboard summary" }, { status: 500 });
   }
 }
+
+export const GET=protect("VIEWER",handleGET)

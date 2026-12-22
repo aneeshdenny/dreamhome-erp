@@ -1,10 +1,11 @@
+import {protect} from "@/lib/auth"
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { currentProject } from "@/services/finance/service";
 import { amount, failure, InvalidEntry, plain } from "@/services/finance/money";
 import { statuses } from "@/lib/tracking";
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const body = await request.json().catch(() => null);
     const project = await currentProject();
@@ -26,7 +27,7 @@ export async function POST(request: Request) {
       const vendor = id
         ? await prisma.vendor.update({ where: { id, projectId }, data })
         : await prisma.vendor.create({ data: { projectId, ...data } });
-      return Response.json({ data: vendor });
+      return Response.json({ audit:"vendor "+vendor.id,data: vendor });
     }
     if (body.kind !== "stage" || !Object.hasOwn(statuses, body.status))
       throw new InvalidEntry("Select a stage status.");
@@ -44,10 +45,12 @@ export async function POST(request: Request) {
           data,
         })
       : await prisma.constructionStage.create({ data: { projectId, ...data } });
-    return Response.json({ data: plain(stage) });
+    return Response.json({ audit:"stage "+stage.id,data: plain(stage) });
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002")
       return failure(new InvalidEntry("This name is already in use."));
     return failure(e);
   }
 }
+
+export const POST=protect("EDITOR",handlePOST)

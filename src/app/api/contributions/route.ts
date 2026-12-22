@@ -1,23 +1,24 @@
+import {protect} from "@/lib/auth"
 import { lockSource } from "@/services/finance/loans";
 import { prisma } from "@/lib/prisma";
 import { failure, InvalidEntry, sum } from "@/services/finance/money";
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const body = await request.json().catch(() => null);
     await prisma.$transaction(async (tx) => {
       const id = String(body?.id ?? "");
       const original = await tx.contribution.findUniqueOrThrow({
-        where: { id },
+        where: { id,expense:{deletedAt:null} },
       });
       const expenseId = original.expenseId;
       await tx.$queryRaw`SELECT id FROM "Expense" WHERE id = ${expenseId} FOR UPDATE`;
       const row = await tx.contribution.findUniqueOrThrow({
-        where: { id },
+        where: { id,expense:{deletedAt:null} },
         include: {
           person: true,
           expense: {
-            include: { payments: { include: { fundingSource: true } } },
+            include: { payments: {where:{deletedAt:null}, include: { fundingSource: true } } },
           },
         },
       });
@@ -91,12 +92,14 @@ export async function POST(request: Request) {
         });
       } else throw new InvalidEntry("Select a reconciliation action.");
       await tx.contribution.update({
-        where: { id },
+        where: { id,expense:{deletedAt:null} },
         data: { reconciledPaymentId },
       });
     });
-    return Response.json({ success: true });
+    return Response.json({ success: true,audit:body.kind+" "+body.id });
   } catch (error) {
     return failure(error);
   }
 }
+
+export const POST=protect("EDITOR",handlePOST)

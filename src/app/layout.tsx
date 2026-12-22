@@ -1,3 +1,6 @@
+import { currentUser } from "@/lib/auth";
+import { AccessForm } from "@/components/access";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -21,22 +24,36 @@ export const metadata: Metadata = {
   description: "Construction and Financial ERP System",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const user = await currentUser();
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col">
+      <body data-role={user?.role} className="min-h-full flex flex-col">
         <TooltipProvider>
-          <AppHeader />
+          {user && (
+            <>
+              <AppHeader />
+              <div className="flex flex-wrap items-center justify-end gap-4 border-b px-6 py-2 text-sm">
+                {user.email} · {user.role}
+                {user.role === "ADMIN" && (
+                  <Link className="underline" href="/admin">
+                    Administration
+                  </Link>
+                )}
+                <AccessForm path="session" label="Sign out" />
+              </div>
+            </>
+          )}
           {children}
-          </TooltipProvider>
-        </body>
+        </TooltipProvider>
+      </body>
     </html>
   );
 }

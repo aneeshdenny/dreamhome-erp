@@ -128,3 +128,7 @@
     @apply font-sans;
   }
 }
+body[data-role="VIEWER"] [data-write],
+body:not([data-role="ADMIN"]) [data-admin] {
+  display: none;
+}

@@ -150,12 +150,12 @@ export function ExpenseDetailsDialog({
                   Payments recorded for this expense.
                 </p>
               </div>
-              <AddExpensePaymentDialog
+              <div className="contents" data-write><AddExpensePaymentDialog
                   expenseId={currentExpense.id}
                   remainingDue={currentExpense.dueAmount ?? 0} 
                   onPaymentAdded={(updatedExpense) => {
                     handleExpenseRefresh(updatedExpense as Expense);
-                  }}/>
+                  }}/></div>
             </div>
             {!currentExpense.payments || currentExpense.payments.length === 0 ? (
               <div className="rounded-md border-dashed p-4 text-center text-sm text-muted-foreground">
@@ -176,16 +176,16 @@ export function ExpenseDetailsDialog({
                         </p>
                       </div>
                       <div className="flex items-center gap-1">
-                        <EditExpensePaymentDialog 
+                        <div className="contents" data-write><EditExpensePaymentDialog
                           payment={payment}
                           onPaymentUpdated={(updatedExpense) => handleExpenseRefresh(updatedExpense as Expense)}
-                        />
-                        <DeleteExpensePaymentButton
+                        /></div>
+                        <div className="contents" data-admin><DeleteExpensePaymentButton
                             paymentId={payment.id}
                             paymentAmount={payment.amount}
                             fundingSourceName={payment.fundingSource.name}
                             onPaymentDeleted={(updatedExpense) => handleExpenseRefresh(updatedExpense as Expense)}
-                          />
+                          /></div>
                         
                       </div>
 
@@ -220,13 +220,13 @@ export function ExpenseDetailsDialog({
                 )}
             </div>
           <div className="flex justify-end gap-2 border-t pt-4">
-            <EditExpenseDialog expense={currentExpense} 
-                onUpdated={onExpenseUpdated} />
+            <div className="contents" data-write><EditExpenseDialog expense={currentExpense}
+                onUpdated={onExpenseUpdated} /></div>
 
-            <DeleteExpenseButton
+            <div className="contents" data-admin><DeleteExpenseButton
                 expenseId={currentExpense.id}
                 onDeleted={() => onOpenChange(false)}
-            />
+            /></div>
             </div>
         </div>
       </DialogContent>

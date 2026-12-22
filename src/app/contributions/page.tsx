@@ -1,3 +1,4 @@
+import {requirePage} from "@/lib/auth"
 import Link from "next/link";
 import { FinancePage, Ledger, Panel, Totals } from "@/components/finance";
 import { FinanceForm } from "@/components/finance-form";
@@ -8,6 +9,7 @@ import { sum } from "@/services/finance/money";
 export const dynamic = "force-dynamic";
 
 export default async function ContributionsPage() {
+ await requirePage("VIEWER");
   const { rows, pending, total } = await contributionLedger();
   const people = new Map(rows.map((r) => [r.person.id, r.person.name]));
   const emi = sum(rows.filter((r) => r.kind === "EMI"));

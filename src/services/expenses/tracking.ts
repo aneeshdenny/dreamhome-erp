@@ -68,10 +68,10 @@ export const expenseRelations = {
   vendor: true,
   stage: true,
   category: true,
-  receipts: {
+  receipts: {where:{deletedAt:null},
     select: { id: true, name: true, size: true, mime: true, createdAt: true },
     orderBy: { createdAt: "desc" },
   },
   contributions: { include: { person: true } },
-  payments: { orderBy: { paidAt: "desc" }, include: { fundingSource: true } },
+  payments: {where:{deletedAt:null}, orderBy: { paidAt: "desc" }, include: { fundingSource: true } },
 } as const;

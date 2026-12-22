@@ -1,3 +1,4 @@
+import {requirePage} from "@/lib/auth"
 import { dateBounds, periodOf } from "@/services/finance/report";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
@@ -16,6 +17,7 @@ export default async function ExpensesPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
+ await requirePage("VIEWER");
   const raw = await searchParams;
   const query = new URLSearchParams();
   for (const key of [
@@ -46,7 +48,7 @@ export default async function ExpensesPage({
   const q = query.get("q");
   const match = { contains: q ?? "", mode: "insensitive" } as const;
   const { start, end } = dueWindow();
-  const where: Prisma.ExpenseWhereInput = {
+  const where: Prisma.ExpenseWhereInput = {deletedAt:null,
     createdAt: { gte: bounds.start, lt: bounds.end },
     vendorId: query.get("vendor") ?? undefined,
     stageId: query.get("stage") ?? undefined,
@@ -58,22 +60,22 @@ export default async function ExpensesPage({
           { vendor: { name: match } },
           { stage: { name: match } },
           { category: { name: match } },
-          { payments: { some: { reference: match } } },
-          { receipts: { some: { name: match } } },
+          { payments: { some: {deletedAt:null, reference: match } } },
+          { receipts: { some: {deletedAt:null, name: match } } },
         ]
       : undefined,
   };
   const method = query.get("method");
   if (method && Object.hasOwn(methods, method))
-    where.payments = { some: { method: method as keyof typeof methods } };
+    where.payments = { some: {deletedAt:null, method: method as keyof typeof methods } };
   const status = query.get("status");
   if (status === "paid") where.dueAmount = 0;
   if (["open", "overdue", "soon"].includes(status ?? ""))
     where.dueAmount = { gt: 0 };
   if (status === "overdue") where.dueDate = { lt: start };
   if (status === "soon") where.dueDate = { gte: start, lte: end };
-  if (query.get("receipt") === "yes") where.receipts = { some: {} };
-  if (query.get("receipt") === "no") where.receipts = { none: {} };
+  if (query.get("receipt") === "yes") where.receipts = { some: {deletedAt:null,} };
+  if (query.get("receipt") === "no") where.receipts = { none: {deletedAt:null} };
   const sort = query.get("sort");
   const order: Prisma.ExpenseOrderByWithRelationInput =
     sort === "due"
@@ -152,7 +154,7 @@ export default async function ExpensesPage({
           >
             Manage vendors, contractors and stages
           </Link>
-          <AddExpenseDialog />
+          <div className="contents" data-write><AddExpenseDialog /></div>
         </div>
         <Panel title={"Expenses · " + total + " found"}>
           <form

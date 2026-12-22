@@ -13,16 +13,16 @@ export function contributionLedger() {
 
 export async function readLedger(tx: Prisma.TransactionClient) {
   const [legacy, payments, repayments] = await Promise.all([
-    tx.contribution.findMany({
+    tx.contribution.findMany({where:{expense:{deletedAt:null}},
       include: {
         person: true,
         expense: {
-          include: { payments: { include: { fundingSource: true } } },
+          include: { payments: {where:{deletedAt:null}, include: { fundingSource: true } } },
         },
       },
     }),
     tx.expensePayment.findMany({
-      where: { fundingSource: { type: "CONTRIBUTOR" } },
+      where: {deletedAt:null,expense:{deletedAt:null}, fundingSource: { type: "CONTRIBUTOR" } },
       include: {
         fundingSource: { include: { person: true } },
         expense: { select: { title: true } },
@@ -80,7 +80,7 @@ export async function readLedger(tx: Prisma.TransactionClient) {
 export async function summary() {
   const [projects, expenses, loans, ledger] = await Promise.all([
     prisma.project.aggregate({ _sum: { budget: true } }),
-    prisma.expense.aggregate({ _sum: { amount: true } }),
+    prisma.expense.aggregate({where:{deletedAt:null}, _sum: { amount: true } }),
     loanList(),
     contributionLedger(),
   ]);

@@ -1,3 +1,4 @@
+import {protect} from "@/lib/auth"
 import { prisma } from "@/lib/prisma";
 import { receiptLimit } from "@/lib/tracking";
 
@@ -6,7 +7,7 @@ function invalid(message: string, status = 400) {
   return Response.json({ message }, { status });
 }
 
-export async function POST(request: Request, { params }: Context) {
+async function handlePOST(request: Request, { params }: Context) {
   const { id } = await params;
   const length = Number(request.headers.get("content-length"));
   if (
@@ -31,7 +32,7 @@ export async function POST(request: Request, { params }: Context) {
   if (!mime || mime !== file.type)
     return invalid("Upload a PDF, PNG or JPEG with a matching file type.", 415);
   if (
-    !(await prisma.expense.findUnique({ where: { id }, select: { id: true } }))
+    !(await prisma.expense.findUnique({ where: { id,deletedAt:null }, select: { id: true } }))
   )
     return invalid("Expense not found.", 404);
   const name =
@@ -49,12 +50,12 @@ export async function POST(request: Request, { params }: Context) {
   return Response.json({ data: receipt }, { status: 201 });
 }
 
-export async function GET(request: Request, { params }: Context) {
+async function handleGET(request: Request, { params }: Context) {
   const { id } = await params;
   const receiptId = new URL(request.url).searchParams.get("file");
   if (!receiptId) return invalid("Select a receipt.");
   const row = await prisma.receipt.findFirst({
-    where: { id: receiptId, expenseId: id },
+    where: {deletedAt:null,expense:{deletedAt:null}, id: receiptId, expenseId: id },
   });
   if (!row) return invalid("Receipt not found.", 404);
   return new Response(new Uint8Array(row.content), {
@@ -68,14 +69,20 @@ export async function GET(request: Request, { params }: Context) {
   });
 }
 
-export async function DELETE(request: Request, { params }: Context) {
+async function handleDELETE(request: Request, { params }: Context) {
   const { id } = await params;
   const receiptId = new URL(request.url).searchParams.get("file");
   if (!receiptId) return invalid("Select a receipt.");
-  const deleted = await prisma.receipt.deleteMany({
-    where: { id: receiptId, expenseId: id },
+  const deleted = await prisma.receipt.updateMany({data:{deletedAt:new Date()},
+    where: {deletedAt:null,expense:{deletedAt:null}, id: receiptId, expenseId: id },
   });
   return deleted.count
     ? Response.json({ success: true })
     : invalid("Receipt not found.", 404);
 }
+
+export const POST=protect("EDITOR",handlePOST)
+
+export const GET=protect("VIEWER",handleGET)
+
+export const DELETE=protect("ADMIN",handleDELETE)

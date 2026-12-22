@@ -57,9 +57,9 @@ export async function getReport(period:Period){
         const [project, all, expenses, ledger, loans, sources] =
           await Promise.all([
             tx.project.aggregate({ _sum: { budget: true } }),
-            tx.expense.aggregate({ _sum: { amount: true } }),
+            tx.expense.aggregate({where:{deletedAt:null}, _sum: { amount: true } }),
             tx.expense.findMany({
-              where: { createdAt: { gte: start, lt: end } },
+              where: {deletedAt:null, createdAt: { gte: start, lt: end } },
               include: { category: true },
               orderBy: [{ createdAt: "desc" }, { id: "asc" }],
             }),
@@ -68,7 +68,7 @@ export async function getReport(period:Period){
             tx.fundingSource.findMany({
               include: {
                 payments: {
-                  where: { paidAt: { gte: start, lt: end } },
+                  where: {deletedAt:null,expense:{deletedAt:null}, paidAt: { gte: start, lt: end } },
                   select: { amount: true },
                 },
               },

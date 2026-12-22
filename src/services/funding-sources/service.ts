@@ -5,7 +5,7 @@ import { InvalidEntry } from "@/services/finance/money";
 import { currentProject } from "@/services/finance/service";
 
 type SourceInput = { name: string; type: FundingSourceType };
-const include = { project: true, payments: true, loan: true };
+const include = { project: true, payments:{where:{deletedAt:null,expense:{deletedAt:null},}}, loan: true };
 
 export function getFundingSources() {
   return prisma.fundingSource.findMany({

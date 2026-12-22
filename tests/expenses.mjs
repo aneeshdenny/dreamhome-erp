@@ -1,3 +1,4 @@
+import {fetch} from "./session.mjs"
 import assert from "node:assert/strict";
 const base = "http://127.0.0.1:3192/";
 const api = async (path, data, expected = 200, method = "POST") => {
@@ -124,6 +125,12 @@ assert.equal((await fetch(url)).status, 404);
 const second = await upload(image, 201);
 await api("expenses/" + bill.id, undefined, 200, "DELETE");
 assert.equal((await fetch(base + receipt + "?file=" + second.id)).status, 404);
+assert.ok(!(await page("expenses")).includes(entry.title))
+await api("restore",{kind:"expense",id:bill.id})
+assert.equal((await fetch(base+receipt+"?file="+second.id)).status,200)
+assert.equal((await fetch(url)).status,404)
+await api("restore",{kind:"receipt",id:new URL(url).searchParams.get("file")})
+assert.equal((await fetch(url)).status,200)
 for (let i = 0; i < 16; i++)
   await api(
     "expenses",

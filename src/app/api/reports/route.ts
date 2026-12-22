@@ -1,9 +1,10 @@
+import {protect} from "@/lib/auth"
 import { getReport, periodOf } from "@/services/finance/report";
 import { excelReport, pdfReport } from "@/services/finance/export";
 
 export const runtime = "nodejs";
 
-export async function GET(request: Request) {
+async function handleGET(request: Request) {
   const query = new URL(request.url).searchParams;
   const format = query.get("format");
   const period = periodOf({
@@ -40,3 +41,5 @@ export async function GET(request: Request) {
     },
   });
 }
+
+export const GET=protect("VIEWER",handleGET)

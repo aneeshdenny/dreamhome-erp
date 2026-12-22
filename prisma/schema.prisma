@@ -27,6 +27,7 @@ model Project {
 }
 
 model Expense {
+  deletedAt DateTime?
   dueDate DateTime? @db.Date
   vendorId String?
   vendor Vendor? @relation(fields: [vendorId], references: [id], onDelete: Restrict)
@@ -143,6 +144,7 @@ model FundingSource {
 }
 
 model ExpensePayment {
+  deletedAt DateTime?
   method PaymentMethod?
   reference String? @db.VarChar(120)
   predatesReconciliation Boolean @default(false)
@@ -202,6 +204,7 @@ model ConstructionStage {
 }
 
 model Receipt {
+  deletedAt DateTime?
   id String @id @default(cuid())
   expenseId String
   expense Expense @relation(fields:[expenseId], references:[id], onDelete:Cascade)
@@ -211,4 +214,42 @@ model Receipt {
   content Bytes
   createdAt DateTime @default(now())
   @@index([expenseId])
+}
+
+enum Role {
+  ADMIN
+  EDITOR
+  VIEWER
+}
+
+model AppUser {
+  id String @id @default(cuid())
+  email String @unique
+  passwordHash String
+  role Role @default(VIEWER)
+  active Boolean @default(true)
+  sessions Session[]
+}
+
+model Session {
+  tokenHash String @id
+  userId String
+  user AppUser @relation(fields:[userId], references:[id], onDelete:Cascade)
+  expiresAt DateTime
+  @@index([userId])
+}
+
+model LoginLimit {
+  key String @id
+  expiresAt DateTime
+  attempts Int
+}
+
+model AuditLog {
+  id String @id @default(cuid())
+  actor String
+  action String
+  target String
+  createdAt DateTime @default(now())
+  @@index([createdAt])
 }

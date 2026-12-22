@@ -12,7 +12,7 @@ export type CreateExpenseInput = TrackingInput & {
 export type UpdateExpenseInput = CreateExpenseInput;
 
 export function getExpenses() {
-  return prisma.expense.findMany({
+  return prisma.expense.findMany({where:{deletedAt:null},
     orderBy: { createdAt: "desc" },
     include: expenseRelations,
   });
@@ -36,11 +36,11 @@ export async function createExpense(input: CreateExpenseInput) {
 }
 
 export async function updateExpense(id: string, input: UpdateExpenseInput) {
-  const expense = await prisma.expense.findUniqueOrThrow({ where: { id } });
+  const expense = await prisma.expense.findUniqueOrThrow({ where: { deletedAt:null,id } });
   if (expense.paidAmount.gt(input.amount))
     throw new InvalidEntry("Amount cannot be below payments.");
   return prisma.expense.update({
-    where: { id, paidAmount: expense.paidAmount },
+    where: { deletedAt:null,id, paidAmount: expense.paidAmount },
     data: {
       ...input,
       ...(await assignments(input, expense.projectId)),
@@ -52,37 +52,6 @@ export async function updateExpense(id: string, input: UpdateExpenseInput) {
   });
 }
 
-export async function deleteExpense(id: string) {
-  return prisma.$transaction(async (tx) => {
-    const expense = await tx.expense.findUnique({
-      where: {
-        id,
-      },
-      select: {
-        id: true,
-      },
-    });
-
-    if (!expense) {
-      throw new Error("Expense not found");
-    }
-
-    await tx.expensePayment.deleteMany({
-      where: {
-        expenseId: id,
-      },
-    });
-
-    await tx.contribution.deleteMany({
-      where: {
-        expenseId: id,
-      },
-    });
-
-    return tx.expense.delete({
-      where: {
-        id,
-      },
-    });
-  });
+export async function deleteExpense(id:string){
+ return prisma.expense.update({where:{id,deletedAt:null},data:{deletedAt:new Date()}})
 }

@@ -1,3 +1,4 @@
+import {protect} from "@/lib/auth"
 import { paymentInfo } from "@/services/expenses/tracking";
 import { prisma } from "@/lib/prisma";
 import { currentProject } from "@/services/finance/service";
@@ -10,7 +11,7 @@ import {
 } from "@/services/finance/money";
 import { checkFunds, lockLoan, lockSource } from "@/services/finance/loans";
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   try {
     const body = await request.json().catch(() => null);
     const project = await currentProject();
@@ -52,7 +53,7 @@ export async function POST(request: Request) {
         )
           throw new InvalidEntry("Choose an unlinked home loan source.");
         const used = await tx.expensePayment.aggregate({
-          where: { fundingSourceId: source.id },
+          where: {deletedAt:null,expense:{deletedAt:null}, fundingSourceId: source.id },
           _sum: { amount: true },
         });
         await checkFunds(tx, loanId, projectId, used._sum.amount ?? new D(0));
@@ -116,10 +117,12 @@ export async function POST(request: Request) {
       });
     });
     return Response.json(
-      { success: true, data: plain(result) },
+      { success: true, data: plain(result),audit:body.kind+" "+result.id },
       { status: 201 },
     );
   } catch (error) {
     return failure(error);
   }
 }
+
+export const POST=protect("EDITOR",handlePOST)

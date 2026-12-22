@@ -1,3 +1,4 @@
+import {protect} from "@/lib/auth"
 import { paymentInfo } from "@/services/expenses/tracking";
 import { plain } from "@/services/finance/money";
 import { NextResponse } from "next/server";
@@ -7,7 +8,7 @@ import {
     createExpensePayment,
 } from "@/services/expense-payments/service";
 
-export async function GET() {
+async function handleGET() {
     try {
         const payments = await getExpensePayments();
 
@@ -28,7 +29,7 @@ export async function GET() {
     }
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
     try {
         const body = await request.json();
 
@@ -65,7 +66,7 @@ export async function POST(request: Request) {
         console.error("Expense payment create error:", error);
 
         const message = 
-            error instanceof Error ? error.message : "Failed to create expense payment";
+            error instanceof Error && error.name==='Error' ? error.message : "Failed to create expense payment";
 
         return NextResponse.json(
             {
@@ -76,3 +77,6 @@ export async function POST(request: Request) {
         );
     }
 }
+export const GET=protect("VIEWER",handleGET)
+
+export const POST=protect("EDITOR",handlePOST)

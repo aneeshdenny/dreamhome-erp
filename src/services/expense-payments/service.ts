@@ -21,7 +21,7 @@ export type UpdateExpensePaymentInput = PaymentInfo & {
 };
 
 export async function getExpensePayments() {
-  return prisma.expensePayment.findMany({
+  return prisma.expensePayment.findMany({where:{deletedAt:null,expense:{deletedAt:null},},
     orderBy: {
       paidAt: "desc",
     },
@@ -42,18 +42,18 @@ async function changePayment(change: Change) {
     const expenseId =
       change.kind === "create"
         ? change.input.expenseId
-        : (await tx.expensePayment.findUnique({ where: { id: change.id } }))
+        : (await tx.expensePayment.findUnique({ where: {deletedAt:null, id: change.id } }))
             ?.expenseId;
     if (!expenseId) throw new Error("Expense payment not found");
 
     // Serialize changes for one expense, including edits to its total.
     await tx.$queryRaw`SELECT id FROM "Expense" WHERE id = ${expenseId} FOR UPDATE`;
-    const expense = await tx.expense.findUnique({ where: { id: expenseId } });
+    const expense = await tx.expense.findUnique({ where: {deletedAt:null, id: expenseId } });
     if (!expense) throw new Error("Expense not found");
     const previous =
       change.kind === "create"
         ? null
-        : await tx.expensePayment.findUnique({ where: { id: change.id } });
+        : await tx.expensePayment.findUnique({ where: {deletedAt:null, id: change.id } });
     if (change.kind !== "create" && !previous)
       throw new Error("Expense payment not found");
 
@@ -63,7 +63,7 @@ async function changePayment(change: Change) {
       throw new Error("Payment history exceeds recorded paid amount");
     let paid = base;
     if (change.kind === "delete") {
-      await tx.expensePayment.delete({ where: { id: change.id } });
+      await tx.expensePayment.update({data:{deletedAt:new Date()}, where: {deletedAt:null, id: change.id } });
     } else {
       const input = change.input;
       const source = await lockSource(tx, input.fundingSourceId);
@@ -94,10 +94,10 @@ async function changePayment(change: Change) {
       };
       if (change.kind === "create")
         await tx.expensePayment.create({ data: { ...data, expenseId } });
-      else await tx.expensePayment.update({ where: { id: change.id }, data });
+      else await tx.expensePayment.update({ where: {deletedAt:null, id: change.id }, data });
     }
     return tx.expense.update({
-      where: { id: expenseId },
+      where: {deletedAt:null, id: expenseId },
       data: { paidAmount: paid, dueAmount: expense.amount.minus(paid) },
       include:expenseRelations,
     });

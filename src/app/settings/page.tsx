@@ -1,3 +1,4 @@
+import {requirePage} from "@/lib/auth"
 import { Field, FinancePage, Panel } from "@/components/finance";
 import { FinanceForm } from "@/components/finance-form";
 import { currentProject } from "@/services/finance/service";
@@ -6,6 +7,7 @@ import { getExpenseCategory } from "@/services/expense-categories/services";
 export const dynamic = "force-dynamic";
 
 export default async function SettingsPage() {
+ await requirePage("ADMIN");
   const [project, categories] = await Promise.all([currentProject(), getExpenseCategory()]);
   return <FinancePage title="Settings" intro="Manage the project used for new expenses, loans and funding sources.">
     <Panel title={project ? "Project details" : "Create your project"}>

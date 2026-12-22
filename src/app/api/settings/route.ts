@@ -1,8 +1,9 @@
+import {protect} from "@/lib/auth"
 import { amount, failure } from "@/services/finance/money";
 import { prisma } from "@/lib/prisma";
 import { currentProject } from "@/services/finance/service";
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
   const body = await request.json().catch(() => null);
   const name = typeof body?.name === "string" ? body.name.trim() : "";
   let budget;
@@ -15,7 +16,8 @@ export async function POST(request: Request) {
     return Response.json({ message: "Project changed. Refresh and try again." }, { status: 409 });
   }
   const data = { name, budget, description: String(body.description ?? "").trim() || null };
-  if (project) await prisma.project.update({ where: { id: project.id }, data });
-  else await prisma.project.create({ data });
-  return Response.json({ success: true });
+  const saved=project? await prisma.project.update({ where: { id: project.id }, data }): await prisma.project.create({ data });
+  return Response.json({ success: true,audit:saved.id });
 }
+
+export const POST=protect("ADMIN",handlePOST)

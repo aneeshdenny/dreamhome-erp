@@ -10,7 +10,7 @@ export function FinanceForm({ endpoint, label, children }: {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  return <form className="grid gap-4 sm:grid-cols-2" onSubmit={async event => {
+  return <form data-write className="grid gap-4 sm:grid-cols-2" onSubmit={async event => {
     event.preventDefault();
     if (busy) return;
     const form = event.currentTarget;

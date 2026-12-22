@@ -32,8 +32,7 @@ export async function checkFunds(
   if (!loan.disbursed)
     throw new InvalidEntry("Confirm the disbursed amount in Loans first.");
   const used = await tx.expensePayment.aggregate({
-    where: {
-      fundingSource: { loanId },
+    where: {deletedAt:null,expense:{deletedAt:null}, fundingSource: { loanId },
       ...(excludeId ? { id: { not: excludeId } } : {}),
     },
     _sum: { amount: true },
@@ -74,7 +73,7 @@ export function loanList(
     orderBy: { createdAt: "desc" },
     include: {
       payments: { include: { person: true }, orderBy: { paidAt: "desc" } },
-      sources: { include: { payments: { select: { amount: true } } } },
+      sources: { include: { payments: {where:{deletedAt:null,expense:{deletedAt:null},}, select: { amount: true } } } },
     },
   });
 }

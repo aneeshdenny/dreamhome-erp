@@ -18,10 +18,38 @@ Use Node.js 22.12 or later in the 22.x series, npm, and a dedicated PostgreSQL d
    ```sh
    npx prisma generate
    npx prisma migrate deploy
+   # First installation only, in Bash
+   read -r -p "Admin email: " ADMIN_EMAIL
+   read -r -s -p "Admin password (12–128 characters): " ADMIN_PASSWORD
+   echo
+   ADMIN_EMAIL="$ADMIN_EMAIL" ADMIN_PASSWORD="$ADMIN_PASSWORD" npm run admin
+   unset ADMIN_EMAIL ADMIN_PASSWORD
    npm run dev
    ```
 
-4. Open [the dashboard](http://localhost:3000). For a fresh database, create a project and expense categories in Settings. Add funding sources, then record payments from the expense details dialog.
+4. Sign in at [DreamHome](http://localhost:3000). For a fresh database, create a project and expense categories in Settings. Add funding sources, then record payments from the expense details dialog.
+
+## Access and recovery
+
+For an existing deployment, stop writes and take a verified backup first. Apply the migrations, regenerate the client, bootstrap the first account as above and rebuild. The bootstrap command refuses to run once an account exists. Keep credentials out of version control. Use HTTPS and set APP_ORIGIN to the exact public origin without a trailing slash, for example `https://erp.example.org`. HTTP writes are accepted by default only on localhost and 127.0.0.1. Set request limits at the reverse proxy.
+
+| Role | Access across all projects |
+| --- | --- |
+| Viewer | Read records, download receipts and export reports |
+| Editor | Viewer access plus creating, editing and reconciling transactions and maintaining vendors, stages and funding sources |
+| Admin | Editor access plus settings, categories, accounts, archive, recovery and audit history |
+
+Admins can add accounts, change roles, disable accounts and reset passwords under **Administration**. Saving an account revokes its sessions. Keep another admin available for recovery. Sessions expire after eight hours. Login permits five attempts per email per 15-minute window. Mutating API clients must send the session cookie and matching Origin header.
+
+Audit history records sign-in events, sign-outs and successful application writes by time, actor, method and target. It does not capture direct SQL edits or store a full snapshot of each change. Expenses, payments and receipts stay in PostgreSQL when archived. Restore a parent expense first. Restoring payments rechecks the current balance and linked loan limits.
+
+## PostgreSQL backups
+
+Install compatible PostgreSQL client tools on PATH. Use the same DATABASE_URL in the process environment or root .env for both Next and backup commands. Use a direct PostgreSQL connection. Set BACKUP_DIR to private persistent storage outside the checkout. By default the app uses .backups in the project directory. Treat dumps as sensitive, encrypt the storage and keep a separate off-site copy.
+
+Run `npm run backup` for a manual dump. With `npm start`, the scheduler checks at startup and hourly, writing a dump when the last one is at least 24 hours old. It checks the archive listing before publishing and keeps the latest 14 dumps per database. Monitor server logs for failures. Development mode, direct Next launches and stopped servers have no scheduler. For those environments schedule `npm run backup` externally.
+
+Test recovery on a separate empty database with `pg_restore --exit-on-error --no-owner -d dreamhome_restore /private/path/to/file.dump`. Verify balances, attachments and accounts before switching connections. Clear restored sessions with `DELETE FROM "Session"` on the restored database before bringing it online. The integration suite verifies backup creation, a full restore and access controls.
 
 ## Financial records
 
@@ -32,7 +60,7 @@ Run `npx prisma migrate deploy` and `npx prisma generate` before starting the up
 - Open **Vendors & stages** to add and edit supplier or contractor contact details, trade, stage status and stage budget. Each entry shows billed, paid and outstanding amounts and links to its expenses.
 - Assign a vendor, stage and optional due date while adding or editing an expense. The dashboard and expenses page show in-app reminders for overdue balances and bills due today through the next seven calendar days in IST. No email or SMS is sent.
 - Search titles, notes, vendors, stages, categories, receipt names and payment references. Combine recorded-date, payment, attachment and assignment filters. Sorting and pagination use 15 expenses per page.
-- Open a saved expense to attach, download or remove PDF, PNG and JPEG receipts up to 5 MiB each. PostgreSQL stores attachment bytes. Deleting an expense deletes its receipts. Use only trusted files. File type checks do not scan for malware. The application has no login yet, so keep it on a trusted network.
+- Open a saved expense to attach, download or remove PDF, PNG and JPEG receipts up to 5 MiB each. PostgreSQL stores attachment bytes. Archiving an expense hides its receipts until restored. Use only trusted files. File type checks do not scan for malware.
 - For expense payments and loan repayments choose cash, UPI, bank transfer, card, cheque or other. Only record a transaction reference, never payment credentials.
 
 ### Loans and family contributions
@@ -54,7 +82,7 @@ Use the dashboard for budget utilization, spending in the last 12 active months,
 
 Select either or both dates and choose **Apply dates**. Both endpoints are inclusive in Indian Standard Time. Expenses use their creation date and show the amount paid to date. Contributions, repayments and funding use their payment dates. Budget utilization and principal balances always reflect the full project history.
 
-Choose **PDF** or **Excel** on either page to download the applied report. Excel includes nine worksheets with numeric INR amounts. The dashboard and report use all projects. Keep the app on a trusted network until access controls are implemented.
+Choose **PDF** or **Excel** on either page to download the applied report. Excel includes nine worksheets with numeric INR amounts. The dashboard and report use all projects.
 
 The integration check also tests date boundaries, invalid ranges, PDF downloads and workbook contents.
 

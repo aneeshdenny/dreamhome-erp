@@ -1,3 +1,4 @@
+import {protect} from "@/lib/auth"
 import { NextResponse } from "next/server";
 
 import { 
@@ -5,7 +6,7 @@ import {
     getExpenseCategory,
 } from "@/services/expense-categories/services";
 
-export async function GET() {
+async function handleGET() {
     try {
         const categories = await getExpenseCategory();
 
@@ -28,7 +29,7 @@ export async function GET() {
     }
 }
 
-export async function POST(request: Request) {
+async function handlePOST(request: Request) {
     try {
         const body = await request.json();
         const name = String(body.name ?? "").trim();
@@ -70,3 +71,6 @@ export async function POST(request: Request) {
         );
     }
 }
+export const GET=protect("VIEWER",handleGET)
+
+export const POST=protect("ADMIN",handlePOST)
