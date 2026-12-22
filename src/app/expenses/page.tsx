@@ -10,22 +10,8 @@ import { AddExpenseDialog } from "@/components/expenses/add-expense-dialog";
 import { getExpenses } from "@/services/expenses/service";
 import { ExpensesTable } from "@/components/expenses/expenses-table";
 
-type Expense = {
-    id: string;
-    title: string;
-    amount: number;
-    paidAmount: number;
-    dueAmount: number | null;
-    note?: string | null;
-    categoryId?: string | null;
-    category?: {
-        name: string;
-    } | null;
-};
-
-
 export default async function ExpensesPage() {
-    const expenses: Expense[] = await getExpenses();
+    const expenses = await getExpenses();
 
     return (
         <div className="flex-1 bg-zinc-100 p-6">

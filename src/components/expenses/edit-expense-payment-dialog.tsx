@@ -23,27 +23,9 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import type { ExpensePayment } from "./types";
 
-type FundingSource = {
-  id: string;
-  name: string;
-  type: "HOME_LOAN" | "CONTRIBUTOR";
-  isActive: boolean;
-};
-
-type ExpensePayment = {
-  id: string;
-  amount: number;
-  paidAt: string;
-  note?: string | null;
-
-  fundingSource: {
-    id: string;
-    name: string;
-    type: "HOME_LOAN" | "CONTRIBUTOR";
-    isActive: boolean;
-  };
-};
+type FundingSource = ExpensePayment["fundingSource"];
 
 type EditExpensePaymentDialogProps = {
   payment: ExpensePayment;

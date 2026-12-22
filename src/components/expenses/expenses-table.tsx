@@ -12,48 +12,7 @@ import {
 } from "@/components/ui/table";
 
 import { ExpenseDetailsDialog } from "@/components/expenses/expense-details-dialog";
-
-type Contribution = {
-  id: string;
-  amount: number;
-  paidAt: string;
-  person?: {
-    name: string;
-  } | null;
-};
-
-type ExpensePayment = {
-  id: string;
-  amount: number;
-  paidAt: string | Date;
-  note?: string | null;
-
-  fundingSource: {
-    id: string;
-    name: string;
-    type: string;
-    isActive: boolean;
-  };
-};
-
-type Expense = {
-  id: string;
-  title: string;
-  amount: number;
-  paidAmount: number;
-  dueAmount: number | null;
-  note?: string | null;
-  createdAt: string | Date;
-  updatedAt: string | Date;
-  categoryId?: string | null;
-
-  category?: {
-    name: string;
-  } | null;
-
-  contributions?: Contribution[];
-  payments?: ExpensePayment[];
-};
+import type { Expense } from "./types";
 
 type ExpensesTableProps = {
   expenses: Expense[];

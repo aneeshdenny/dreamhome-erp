@@ -16,49 +16,7 @@ import { DeleteExpenseButton } from "@/components/expenses/delete-expense-button
 import { AddExpensePaymentDialog } from "./add-expense-payment-dialog";
 import { useRouter } from "next/navigation";
 import { useState, useEffect} from "react";
-
-
-type Contribution = {
-  id: string;
-  amount: number;
-  paidAt: string;
-  person?: {
-    name: string;
-  } | null;
-};
-
-type ExpensePayment = {
-  id: string;
-  amount: number;
-  paidAt: string;
-  note?: string | null;
-
-  fundingSource: {
-    id: string;
-    name: string;
-    type: "HOME_LOAN" | "CONTRIBUTOR";
-    isActive: boolean;
-  };
-};
-
-type Expense = {
-  id: string;
-  title: string;
-  amount: number;
-  paidAmount: number;
-  dueAmount: number | null;
-  note?: string | null;
-  createdAt: string | Date;
-  updatedAt: string | Date;
-  categoryId?: string | null;
-
-  category?: {
-    name: string;
-  } | null;
-
-  contributions?: Contribution[];
-  payments?: ExpensePayment[];
-};
+import type { Expense } from "./types";
 
 type ExpenseDetailsDialogProps = {
   open: boolean;
