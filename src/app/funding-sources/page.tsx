@@ -2,6 +2,8 @@ import { getFundingSources } from "@/services/funding-sources/service";
 import { FundingSourcesTable } from "@/components/funding-sources/funding-sources-table";
 import { AddFundingSourceDialog } from "@/components/funding-sources/add-funding-source-dialog";
 
+export const dynamic = "force-dynamic";
+
 export default async function FundingSourcesPage() {
   const fundingSources = await getFundingSources();
 

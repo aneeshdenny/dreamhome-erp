@@ -21,7 +21,14 @@ Use Node.js 22.12 or later in the 22.x series, npm, and a dedicated PostgreSQL d
    npm run dev
    ```
 
-4. Open [the dashboard](http://localhost:3000). Keep port 3000 available because the dashboard calls the API at that address.
+4. Open [the dashboard](http://localhost:3000). For a fresh database, create a project and expense categories in Settings. Add funding sources, then record payments from the expense details dialog.
+
+## Financial records
+
+- Contributions groups payments from contributor funding sources by name and includes older contribution records. Record each payment only once. A home loan funding source is excluded from family contributions.
+- Loans tracks principal, rate, EMI and payments by payer. Total repayments include any interest paid and do not determine outstanding principal. Loan records are separate from funding sources.
+- Reports shows budget remaining after all expenses, unpaid balances, category totals and payments linked to funding sources.
+- Settings, loan entry and new expenses use the earliest project. Dashboard and reports summarize all projects. Use a single project per database for consistent reporting.
 
 ## Sample data
 

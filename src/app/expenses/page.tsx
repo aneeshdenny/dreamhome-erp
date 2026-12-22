@@ -10,6 +10,8 @@ import { AddExpenseDialog } from "@/components/expenses/add-expense-dialog";
 import { getExpenses } from "@/services/expenses/service";
 import { ExpensesTable } from "@/components/expenses/expenses-table";
 
+export const dynamic = "force-dynamic";
+
 export default async function ExpensesPage() {
     const expenses = await getExpenses();
 

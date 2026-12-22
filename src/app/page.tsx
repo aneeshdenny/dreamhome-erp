@@ -14,72 +14,20 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
+import { summary as getDashboardSummary } from "@/services/finance/service";
+import { prisma } from "@/lib/prisma";
+import { formatCurrency } from "@/lib/formatters";
 
-
-type DashboardSummaryResponse = {
-  success: boolean;
-  data: {
-    totalBudget: number;
-    totalExpenses: number;
-    totalLoans: number;
-    totalContributions: number;
-  };
-};
-
-type ExpenseResponse = {
-  success: boolean;
-  data: {
-    id: string;
-    title: string;
-    amount: number;
-    paidAmount: number;
-    dueAmount: number | null;
-    category: {
-      name: string;
-    } | null;
-  }[];
-};
-
-async function getDashboardSummary() {
-  const response = await fetch("http://localhost:3000/api/dashboard/summary", {
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch dashboard summary");
-  }
-
-  const result: DashboardSummaryResponse = await response.json();
-
-  return result.data;
-}
-
-async function getExpenses() {
-  const response = await fetch("http://localhost:3000/api/expenses", {
-    cache: "no-store",
-  });
-
-  if (!response.ok) {
-    throw new Error("Failed to fetch expenses");
-  }
-
-  const result: ExpenseResponse = await response.json();
-  return result.data;
-
-}
-
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
+export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const [summary, expenses] = await Promise.all([
     getDashboardSummary(),
-    getExpenses(),
+    prisma.expense.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 10,
+      include: { category: true },
+    }),
   ]);
 
   return (

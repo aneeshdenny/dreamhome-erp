@@ -16,93 +16,6 @@ export type UpdateExpensePaymentInput = {
     note?: string | null;
 };
 
-// const expenseInclude = {
-//     project: true,
-//     category: true,
-
-//     contributions: {
-//         include: {
-//             person: true,
-//         }, 
-//     },
-//     payments: {
-//         orderBy: {
-//             paidAt: "desc",
-//         },
-//         include: {
-//             fundingSource: true,
-//         },
-//     },
-// };
-
-async function recalculateExpense(
-    tx: Prisma.TransactionClient,
-    expenseId: string
-) {
-    const expense = await tx.expense.findUnique({
-        where: {
-            id: expenseId,
-        },
-    });
-
-    if(!expense) {
-        throw new Error("Expense not found");
-    }
-
-    const paymentSummary = await tx.expensePayment.aggregate({
-        where: {
-            expenseId,
-        },
-        _sum: {
-            amount: true,
-        },
-    });
-
-    const paidAmount = paymentSummary._sum.amount ?? 0;
-    const dueAmount = Math.max(expense.amount - paidAmount, 0);
-
-    await tx.expense.update({
-        where: {
-            id: expenseId,
-        },
-        data: {
-            paidAmount,
-            dueAmount,
-        },
-    });
-
-    const updatedExpense = await tx.expense.findUnique({
-        where: {
-            id: expenseId,
-        },
-        include: {
-            category: true,
-            project: true,
-
-            contributions: {
-                include: {
-                    person: true,
-                },
-            },
-            payments: {
-                orderBy: {
-                    paidAt: "desc",
-                },
-                include: {
-                    fundingSource: true,
-                },
-            },
-        },
-        
-    });
-
-    if(!updatedExpense) {
-        throw new Error("Updated expense not found");
-    }
-
-    return updatedExpense;
-}
-
 export async function getExpensePayments() {
     return prisma.expensePayment.findMany({
         orderBy: {
@@ -115,208 +28,68 @@ export async function getExpensePayments() {
     });
 }
 
-export async function createExpensePayment(
-    input: CreateExpensePaymentInput
-) {
-    return prisma.$transaction(async (tx) => {
-        const expense = await tx.expense.findUnique({
-            where: {
-                id: input.expenseId,
-            },
-        });
+type Change =
+  | { kind: "create"; input: CreateExpensePaymentInput }
+  | { kind: "update"; id: string; input: UpdateExpensePaymentInput }
+  | { kind: "delete"; id: string };
 
-        if (!expense) {
-            throw new Error("Expense not found");
-        }
+async function changePayment(change: Change) {
+  return prisma.$transaction(async (tx: Prisma.TransactionClient) => {
+    const expenseId = change.kind === "create" ? change.input.expenseId :
+      (await tx.expensePayment.findUnique({ where: { id: change.id } }))?.expenseId;
+    if (!expenseId) throw new Error("Expense payment not found");
 
-        const fundingSource = await tx.fundingSource.findUnique({
-            where: {
-                id: input.fundingSourceId,
-            },
-        });
+    // Serialize changes for one expense, including edits to its total.
+    await tx.$queryRaw`SELECT id FROM "Expense" WHERE id = ${expenseId} FOR UPDATE`;
+    const expense = await tx.expense.findUnique({ where: { id: expenseId } });
+    if (!expense) throw new Error("Expense not found");
+    const previous = change.kind === "create" ? null :
+      await tx.expensePayment.findUnique({ where: { id: change.id } });
+    if (change.kind !== "create" && !previous) throw new Error("Expense payment not found");
 
-        if (!fundingSource) {
-            throw new Error("Funding Source not found");
-        }
-
-        if (!fundingSource.isActive) {
-            throw new Error("Cannot use an inactive funding source");
-        }
-
-        if (input.amount<=0) {
-            throw new Error("Payment amount must be greater than zero");
-        }
-
-        const existingPayments = await tx.expensePayment.aggregate({
-            where: {
-                expenseId: input.expenseId,
-            },
-            _sum: {
-                amount: true,
-            },
-        });
-
-        const alreadyPaid = existingPayments._sum.amount ?? 0;
-        const remainingDue = expense.amount - alreadyPaid;
-
-        if (input.amount > remainingDue) {
-            throw new Error(`Payment amount exceeds the remaining due amount of ₹${remainingDue}`);
-        }
-
-        await tx.expensePayment.create({
-            data: {
-                expenseId: input.expenseId,
-                fundingSourceId: input.fundingSourceId,
-                amount: input.amount,
-                paidAt: input.paidAt ?? new Date(),
-                note: input.note?.trim() || null,
-            },
-            include: {
-                expense: true,
-                fundingSource: true,
-            },
-        });
-
-        const newPaidAmount = alreadyPaid + input.amount;
-        const newDueAmount = Math.max(expense.amount - newPaidAmount, 0);
-
-        await tx.expense.update({
-            where: {
-                id: input.expenseId,
-            },
-            data: {
-                paidAmount: newPaidAmount,
-                dueAmount: newDueAmount,
-            },
-        });
-        const updatedExpense = await tx.expense.findUnique({
-            where: {
-                id: input.expenseId,
-            },
-            include: {
-                project: true,
-                category: true,
-                contributions: {
-                    include: {
-                        person: true,
-                    },
-                },
-                payments: {
-                    orderBy: {
-                        paidAt: "desc",
-                    },
-                    include: {
-                        fundingSource: true,
-                    },
-                },
-            },
-        });
-        if(!updatedExpense) {
-            throw new Error("Updated expense not found");
-        }
-        return updatedExpense;
+    // Preserve paid amounts recorded before the payment ledger was introduced.
+    const cents = (value: number) => Math.round(value * 100);
+    const base = cents(expense.paidAmount) - cents(previous?.amount ?? 0);
+    if (base < 0) throw new Error("Payment history exceeds recorded paid amount");
+    let paid = base;
+    if (change.kind === "delete") {
+      await tx.expensePayment.delete({ where: { id: change.id } });
+    } else {
+      const input = change.input;
+      const source = await tx.fundingSource.findUnique({ where: { id: input.fundingSourceId } });
+      if (!source || source.projectId !== expense.projectId) throw new Error("Funding source not found");
+      if (!source.isActive && previous?.fundingSourceId !== source.id) throw new Error("Inactive funding source");
+      const amount = cents(input.amount);
+      if (!Number.isSafeInteger(amount) || amount <= 0 || amount / 100 !== input.amount) {
+        throw new Error("Enter a positive payment with at most two decimal places");
+      }
+      paid += amount;
+      if (paid > cents(expense.amount)) throw new Error("Payment exceeds remaining balance");
+      const data = {
+        amount: input.amount, paidAt: input.paidAt, fundingSourceId: source.id, note: input.note?.trim() || null,
+      };
+      if (change.kind === "create") await tx.expensePayment.create({ data: { ...data, expenseId } });
+      else await tx.expensePayment.update({ where: { id: change.id }, data });
+    }
+    return tx.expense.update({
+      where: { id: expenseId },
+      data: { paidAmount: paid / 100, dueAmount: (cents(expense.amount) - paid) / 100 },
+      include: {
+        project: true, category: true, contributions: { include: { person: true } },
+        payments: { orderBy: { paidAt: "desc" }, include: { fundingSource: true } },
+      },
     });
+  });
 }
 
-export async function updateExpensePayment(paymentId: string, input: UpdateExpensePaymentInput) {
-    return prisma.$transaction(async (tx) => {
-        const existingPayment = await tx.expensePayment.findUnique({
-            where: {
-                id: paymentId,
-            },
-        });
-        
-        if(!existingPayment) {
-            throw new Error("Expense payment not found");
-        }
-
-        const expense = await tx.expense.findUnique({
-            where: {
-                id: existingPayment.expenseId,
-            },
-        });
-
-        if(!expense) {
-            throw new Error("Expense not found");
-        }
-
-        const fundingSource = await tx.fundingSource.findUnique({
-            where: {
-                id: input.fundingSourceId,
-            },
-        });
-
-        if(!fundingSource) {
-            throw new Error("Funding source not found");
-        }
-
-        if(!fundingSource.isActive) {
-            throw new Error(
-                "Inactive funding sources cannot be used for payments"
-            );
-        }
-
-        if(input.amount <=0) {
-            throw new Error("Payment amount must be greater than zero");
-        }
-
-        const otherPaymentsSummary = await tx.expensePayment.aggregate({
-            where: {
-                expenseId: existingPayment.expenseId,
-                id: {
-                    not: paymentId,
-                },
-            },
-            _sum: {
-                amount: true,
-            },
-        });
-
-        const otherPaymentTotal = otherPaymentsSummary._sum.amount ?? 0;
-        const maximumAllowedAmount = expense.amount - otherPaymentTotal;
-
-        if(input.amount > maximumAllowedAmount) {
-            throw new Error(
-                `Payment amount cannot excced ₹${maximumAllowedAmount}`
-            );
-        }
-
-        await tx.expensePayment.update({
-            where: {
-                id: paymentId,
-            },
-            data: {
-                fundingSourceId: input.fundingSourceId,
-                amount: input.amount,
-                paidAt: input.paidAt ?? existingPayment.paidAt,
-                note: input.note?.trim() || null,
-            },
-        });
-
-        return recalculateExpense(tx, existingPayment.expenseId);
-    });
+export function createExpensePayment(input: CreateExpensePaymentInput) {
+  return changePayment({ kind: "create", input });
 }
 
-export async function deleteExpensePayment(paymentId: string) {
-    return prisma.$transaction(async (tx) => {
-        const existingPayment = await tx.expensePayment.findUnique({
-            where: {
-                id: paymentId,
-            },
-        });
+export function updateExpensePayment(id: string, input: UpdateExpensePaymentInput) {
+  return changePayment({ kind: "update", id, input });
+}
 
-        if(!existingPayment) {
-            throw new Error("Expense payment not found");
-        }
-
-        const expenseId = existingPayment.expenseId;
-
-        await tx.expensePayment.delete({
-            where: {
-                id: paymentId,
-            },
-        });
-
-        return recalculateExpense(tx, expenseId);
-    });
+export function deleteExpensePayment(id: string) {
+  return changePayment({ kind: "delete", id });
 }

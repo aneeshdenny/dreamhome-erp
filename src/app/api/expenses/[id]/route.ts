@@ -15,11 +15,13 @@ export async function PUT(
         const { id } = await params;
         const body = await request.json();
 
-        if (!body.title || !body.amount) {
+        const amount = Number(body.amount);
+        if (typeof body.title !== "string" || !body.title.trim() || !Number.isSafeInteger(Math.round(amount * 100)) ||
+            amount <= 0 || Math.round(amount * 100) / 100 !== amount) {
             return NextResponse.json(
                 {
                     success: false,
-                    message: "Title and amount are required",
+                    message: "Enter a title and positive amount with up to two decimal places",
                 },
                 {
                     status: 400,
@@ -30,8 +32,7 @@ export async function PUT(
         const expense = await updateExpense(id, {
             title: body.title,
             categoryId: body.categoryId,
-            amount: Number(body.amount),
-            paidAmount: Number(body.paidAmount ?? 0),
+            amount,
             note: body.note,
         });
 

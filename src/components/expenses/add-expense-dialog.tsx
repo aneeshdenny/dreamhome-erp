@@ -61,7 +61,6 @@ export function AddExpenseDialog() {
             title: String(formData.get("title")),
             categoryId: selectedCategoryId,
             amount: Number(formData.get("amount")),
-            paidAmount: Number(formData.get("paidAmount")),
             note: String(formData.get("note") ?? ""),
         };
 
@@ -176,12 +175,11 @@ export function AddExpenseDialog() {
 
                     <div className="grid gap-2">
                         <Label htmlFor="amount">Amount</Label>
-                        <Input name="amount" id="amount" placeholder="0" type="number" required />
+                        <Input name="amount" id="amount" min="0.01" step="0.01" placeholder="0" type="number" required />
                     </div>
 
                     {/* <div className="grid gap-2">
-                        <Label htmlFor="paidAmount">Paid Amount</Label>
-                        <Input name="paidAmount" id="paidAmount" type="number" placeholder="0" required />
+                        <p className="text-sm text-zinc-500">Record payments from the expense details after saving.</p>
                     </div> */}
 
                     <div className="grid gap-2">

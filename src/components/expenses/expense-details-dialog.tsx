@@ -15,6 +15,7 @@ import { EditExpenseDialog } from "@/components/expenses/edit-expense-dialog";
 import { DeleteExpenseButton } from "@/components/expenses/delete-expense-button";
 import { AddExpensePaymentDialog } from "./add-expense-payment-dialog";
 import { useRouter } from "next/navigation";
+import { formatCurrency } from "@/lib/formatters";
 import type { Expense } from "./types";
 
 type ExpenseDetailsDialogProps = {
@@ -23,14 +24,6 @@ type ExpenseDetailsDialogProps = {
   expense: Expense | null;
   onExpenseUpdated: React.Dispatch<React.SetStateAction<Expense | null>>;
 };
-
-function formatCurrency(amount: number) {
-  return new Intl.NumberFormat("en-IN", {
-    style: "currency",
-    currency: "INR",
-    maximumFractionDigits: 0,
-  }).format(amount);
-}
 
 function formatDate(value: string | Date | undefined) {
   if (!value) return "-";

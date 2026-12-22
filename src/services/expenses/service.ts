@@ -5,7 +5,6 @@ export type CreateExpenseInput = {
     title: string;
     categoryId?: string;
     amount: number;
-    paidAmount: number;
     note?: string;
 };
 
@@ -13,7 +12,6 @@ export type UpdateExpenseInput = {
     title: string;
     categoryId?: string;
     amount: number;
-    paidAmount: number;
     note?: string;
 };
 
@@ -83,16 +81,18 @@ export async function updateExpense(
     id: string,
     input: UpdateExpenseInput
 ) {
-    const dueAmount = input.amount - input.paidAmount;
+    const expense = await prisma.expense.findUniqueOrThrow({where: {id}});
+    if (input.amount < expense.paidAmount) throw new Error("Amount cannot be below payments");
+    const dueAmount = Math.round((input.amount - expense.paidAmount) * 100) / 100;
 
     return prisma.expense.update({
         where: {
-            id,
+            id, paidAmount: expense.paidAmount,
         },
         data: {
             title: input.title,
             amount: input.amount,
-            paidAmount: input.paidAmount,
+
             dueAmount,
             note: input.note,
             categoryId: input.categoryId || null,

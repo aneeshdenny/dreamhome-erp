@@ -83,7 +83,6 @@ export function EditExpenseDialog({expense, onUpdated}: EditExpenseDialogProps) 
         title: String(formData.get("title")),
         categoryId: selectedCategoryId,
         amount: Number(formData.get("amount")),
-        paidAmount: Number(formData.get("paidAmount")),
         note: String(formData.get("note") ?? ""),
     };
 
@@ -168,7 +167,7 @@ export function EditExpenseDialog({expense, onUpdated}: EditExpenseDialogProps) 
               id={`amount-${expense.id}`}
               name="amount"
               type="number"
-              defaultValue={expense.amount}
+              min={expense.paidAmount || 0.01} step="0.01" defaultValue={expense.amount}
               required
             />
           </div>
@@ -179,7 +178,7 @@ export function EditExpenseDialog({expense, onUpdated}: EditExpenseDialogProps) 
               id={`paidAmount-${expense.id}`}
               name="paidAmount"
               type="number"
-              defaultValue={expense.paidAmount}
+              readOnly defaultValue={expense.paidAmount}
               required
             />
           </div>
