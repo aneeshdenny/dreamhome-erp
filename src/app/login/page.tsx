@@ -1,13 +1,18 @@
+import { Brand } from "@/components/app-header";
 import { AccessForm } from "@/components/access";
 import { currentUser } from "@/lib/auth";
 import { redirect } from "next/navigation";
 export default async function Login() {
   if (await currentUser()) redirect("/");
   return (
-    <main className="grid min-h-screen place-items-center bg-slate-100">
-      <section className="m-4 max-w-sm rounded-xl bg-white p-8 shadow">
-        <h1 className="text-2xl font-bold">DreamHome ERP</h1>
-        <p className="my-5">Sign in to your project</p>
+    <main className="grid min-h-screen place-items-center bg-gradient-to-br from-teal-100 via-slate-50 to-teal-50">
+      <section className="mx-4 w-[min(25rem,90vw)] rounded-2xl border bg-white p-8 shadow-lg">
+        <h1>
+          <Brand />
+        </h1>
+        <p className="mb-5 mt-8 text-xl font-semibold">
+          Sign in to your project
+        </p>
         <AccessForm path="session" label="Sign in">
           <label className="w-full">
             Email

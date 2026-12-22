@@ -1,4 +1,5 @@
-import {requirePage} from "@/lib/auth"
+import { ExpenseFilters } from "@/components/expenses/expense-filters";
+import { requirePage } from "@/lib/auth";
 import { dateBounds, periodOf } from "@/services/finance/report";
 import Link from "next/link";
 import type { Prisma } from "@prisma/client";
@@ -17,7 +18,7 @@ export default async function ExpensesPage({
 }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
- await requirePage("VIEWER");
+  await requirePage("VIEWER");
   const raw = await searchParams;
   const query = new URLSearchParams();
   for (const key of [
@@ -48,7 +49,8 @@ export default async function ExpensesPage({
   const q = query.get("q");
   const match = { contains: q ?? "", mode: "insensitive" } as const;
   const { start, end } = dueWindow();
-  const where: Prisma.ExpenseWhereInput = {deletedAt:null,
+  const where: Prisma.ExpenseWhereInput = {
+    deletedAt: null,
     createdAt: { gte: bounds.start, lt: bounds.end },
     vendorId: query.get("vendor") ?? undefined,
     stageId: query.get("stage") ?? undefined,
@@ -60,22 +62,26 @@ export default async function ExpensesPage({
           { vendor: { name: match } },
           { stage: { name: match } },
           { category: { name: match } },
-          { payments: { some: {deletedAt:null, reference: match } } },
-          { receipts: { some: {deletedAt:null, name: match } } },
+          { payments: { some: { deletedAt: null, reference: match } } },
+          { receipts: { some: { deletedAt: null, name: match } } },
         ]
       : undefined,
   };
   const method = query.get("method");
   if (method && Object.hasOwn(methods, method))
-    where.payments = { some: {deletedAt:null, method: method as keyof typeof methods } };
+    where.payments = {
+      some: { deletedAt: null, method: method as keyof typeof methods },
+    };
   const status = query.get("status");
   if (status === "paid") where.dueAmount = 0;
   if (["open", "overdue", "soon"].includes(status ?? ""))
     where.dueAmount = { gt: 0 };
   if (status === "overdue") where.dueDate = { lt: start };
   if (status === "soon") where.dueDate = { gte: start, lte: end };
-  if (query.get("receipt") === "yes") where.receipts = { some: {deletedAt:null,} };
-  if (query.get("receipt") === "no") where.receipts = { none: {deletedAt:null} };
+  if (query.get("receipt") === "yes")
+    where.receipts = { some: { deletedAt: null } };
+  if (query.get("receipt") === "no")
+    where.receipts = { none: { deletedAt: null } };
   const sort = query.get("sort");
   const order: Prisma.ExpenseOrderByWithRelationInput =
     sort === "due"
@@ -154,69 +160,81 @@ export default async function ExpensesPage({
           >
             Manage vendors, contractors and stages
           </Link>
-          <div className="contents" data-write><AddExpenseDialog /></div>
+          <div className="contents" data-write>
+            <AddExpenseDialog />
+          </div>
         </div>
         <Panel title={"Expenses · " + total + " found"}>
-          <form
+          <ExpenseFilters
             key={query.toString()}
-            className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
-            action="/expenses"
+            active={Array.from(query.keys()).some(
+              (k) => k !== "page" && k !== "sort",
+            )}
           >
-            <label className="grid gap-1 text-xs font-medium sm:col-span-2">
-              Search
-              <input
-                type="search"
-                name="q"
-                defaultValue={q ?? ""}
-                className={input}
-                placeholder="Title, notes, vendor, category, stage, receipt or reference"
-              />
-            </label>
-            {select("category", "Category", choices(categories))}
-            {select("vendor", "Vendor / contractor", choices(vendors))}
-            {select("stage", "Stage", choices(stages))}
-            {select("status", "Payment status", {
-              open: "Unpaid balance",
-              paid: "Fully paid",
-              overdue: "Overdue",
-              soon: "Due within 7 days",
-            })}
-            {select("method", "Payment method", methods)}
-            {select("receipt", "Receipts", { yes: "Attached", no: "Missing" })}
-            <label className="grid gap-1 text-xs font-medium">
-              Recorded from (IST)
-              <input
-                type="date"
-                name="from"
-                className={input}
-                defaultValue={period.from}
-              />
-            </label>
-            <label className="grid gap-1 text-xs font-medium">
-              Through (IST)
-              <input
-                type="date"
-                name="to"
-                className={input}
-                defaultValue={period.to}
-              />
-            </label>
-            {select("sort", "Sort by", {
-              old: "Oldest first",
-              title: "Title A–Z",
-              amount: "Largest amount",
-              balance: "Largest balance",
-              due: "Earliest due date",
-            })}
-            <div className="flex items-end gap-4">
-              <button className="rounded-md bg-teal-800 px-4 py-2 text-sm text-white">
-                Apply filters
-              </button>
-              <Link className="py-2 text-sm underline" href="/expenses">
-                Reset
-              </Link>
-            </div>
-          </form>
+            <form
+              key={query.toString()}
+              className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4"
+              action="/expenses"
+            >
+              <label className="grid gap-1 text-xs font-medium sm:col-span-2">
+                Search
+                <input
+                  type="search"
+                  name="q"
+                  defaultValue={q ?? ""}
+                  className={input}
+                  placeholder="Search expenses…"
+                />
+              </label>
+              {select("category", "Category", choices(categories))}
+              {select("vendor", "Vendor / contractor", choices(vendors))}
+              {select("stage", "Stage", choices(stages))}
+              {select("status", "Payment status", {
+                open: "Unpaid balance",
+                paid: "Fully paid",
+                overdue: "Overdue",
+                soon: "Due within 7 days",
+              })}
+              {select("method", "Payment method", methods)}
+              {select("receipt", "Receipts", {
+                yes: "Attached",
+                no: "Missing",
+              })}
+              <label className="grid gap-1 text-xs font-medium">
+                Recorded from (IST)
+                <input
+                  type="date"
+                  name="from"
+                  className={input}
+                  defaultValue={period.from}
+                />
+              </label>
+              <label className="grid gap-1 text-xs font-medium">
+                Through (IST)
+                <input
+                  type="date"
+                  name="to"
+                  className={input}
+                  defaultValue={period.to}
+                />
+              </label>
+              {select("sort", "Sort by", {
+                old: "Oldest first",
+                title: "Title A–Z",
+                amount: "Largest amount",
+                balance: "Largest balance",
+                due: "Earliest due date",
+              })}
+              <div className="flex items-end gap-4">
+                <button className="rounded-md bg-teal-800 px-4 py-2 text-sm text-white">
+                  Apply filters
+                </button>
+                <Link className="py-2 text-sm underline" href="/expenses">
+                  Reset
+                </Link>
+              </div>
+            </form>
+          </ExpenseFilters>
           {expenses.length ? (
             <ExpensesTable expenses={plain(expenses)} />
           ) : (

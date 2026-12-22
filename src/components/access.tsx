@@ -43,9 +43,9 @@ export function AccessForm({
       {children}
       <button
         disabled={busy}
-        className="rounded bg-slate-800 px-4 py-2 text-white disabled:opacity-50"
+        className="rounded-lg bg-teal-800 hover:bg-teal-900 px-4 py-2 text-white disabled:opacity-50"
       >
-        {label}
+        {busy ? "Please wait…" : label}
       </button>
       <span role="alert" className="text-red-700">
         {message}

@@ -164,7 +164,7 @@ export async function FinancialOverview({
             All dates
           </Link>
         </form>
-        <section className="rounded-2xl bg-teal-950 p-6 text-white">
+        <section className="budget-panel rounded-2xl bg-teal-950 p-6 text-white">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-sm text-teal-100">
@@ -199,32 +199,37 @@ export async function FinancialOverview({
           {[
             {
               title: "Expenses",
+              href: "/expenses?" + query,
               value: r.total,
               icon: Wallet,
               sub: r.items.length + " recorded",
             },
             {
               title: "Outstanding bills",
+              href: "/expenses?status=open&" + query,
               value: r.due,
               icon: Clock,
               sub: money(r.paid) + " paid to date",
             },
             {
               title: "Contributions",
+              href: "/contributions",
               value: r.contributed,
               icon: Users,
               sub: "Direct payments and EMIs",
             },
             {
               title: "Outstanding principal",
+              href: "/loans",
               value: r.outstanding,
               icon: Landmark,
               sub: money(r.sanctioned) + " sanctioned · all dates",
             },
-          ].map(({ title, value, icon: Icon, sub }) => (
-            <div
+          ].map(({ title, value, icon: Icon, sub, href }) => (
+            <Link
+              href={href}
               key={title}
-              className="rounded-xl border bg-white p-4 shadow-xs"
+              className="rounded-xl border bg-white p-4 shadow-xs transition hover:border-teal-500 hover:shadow-md"
             >
               <h2 className="flex items-center gap-2 text-sm text-zinc-600">
                 <Icon size={16} className="text-teal-700" />
@@ -234,7 +239,7 @@ export async function FinancialOverview({
                 {cash(value)}
               </p>
               <p className="text-xs text-zinc-500">{sub}</p>
-            </div>
+            </Link>
           ))}
         </div>
         <p className="text-xs leading-5 text-zinc-600">
@@ -242,7 +247,7 @@ export async function FinancialOverview({
           and show current balances. Contributions and funding use payment
           dates.
         </p>
-        {!detailed && <DueReminders/>}
+        {!detailed && <DueReminders />}
         {r.pending > 0 && (
           <Link
             href="/contributions"
@@ -401,12 +406,10 @@ export async function FinancialOverview({
         <Panel title={detailed ? "Expense ledger" : "Recent expenses"}>
           <Ledger
             labels={["Recorded", "Title", "Category", "Amount"]}
-            rows={r.items
-              .slice(0, detailed ? undefined : 10)
-              .map((e) => ({
-                id: e.id,
-                cells: [e.date, e.name, e.category, money(e.amount)],
-              }))}
+            rows={r.items.slice(0, detailed ? undefined : 10).map((e) => ({
+              id: e.id,
+              cells: [e.date, e.name, e.category, money(e.amount)],
+            }))}
           />
         </Panel>
       </div>

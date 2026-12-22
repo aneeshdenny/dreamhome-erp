@@ -30,63 +30,110 @@ export function ExpensesTable({ expenses }: ExpensesTableProps) {
 
   return (
     <>
-      <Table>
-        <TableHeader>
-          <TableRow>
-            <TableHead>Title</TableHead>
-            <TableHead>Category</TableHead><TableHead>Vendor / stage</TableHead><TableHead>Due date</TableHead>
-            <TableHead className="text-right">Amount</TableHead>
-            <TableHead className="text-right">Paid</TableHead>
-            <TableHead className="text-right">Due</TableHead>
-          </TableRow>
-        </TableHeader>
-
-        <TableBody>
-          {expenses.map((expense) => (
-            <TableRow
-              key={expense.id}
-              onClick={() => openDetails(expense)}
-              className="cursor-pointer hover:bg-zinc-50"
-            >
-              <TableCell className="font-medium">
-                <button className="text-left hover:underline" type="button">{expense.title}</button>
-                {!!expense.receipts?.length && <span className="block text-xs text-teal-700">Receipts · {expense.receipts.length}</span>}
-              </TableCell>
-
-              <TableCell>
-                {expense.category?.name ?? "-"}
-              </TableCell>
-              <TableCell>{expense.vendor?.name??"—"}<span className="block text-xs text-zinc-500">{expense.stage?.name??"—"}</span></TableCell>
-              <TableCell>{expense.dueDate?new Date(expense.dueDate).toISOString().slice(0,10):"—"}</TableCell>
-
-              <TableCell className="text-right">
-                {formatCurrency(expense.amount)}
-              </TableCell>
-
-              <TableCell className="text-right">
-                {formatCurrency(expense.paidAmount)}
-              </TableCell>
-
-              <TableCell
-                className={`text-right font-medium ${
-                  (expense.dueAmount ?? 0) > 0
-                    ? "text-red-600"
-                    : "text-green-600"
-                }`}
-              >
-                {formatCurrency(expense.dueAmount ?? 0)}
-              </TableCell>
+      {!expenses.length && (
+        <p className="py-6 text-center text-sm text-slate-500">
+          No expenses found. Try changing the filters.
+        </p>
+      )}
+      <div className="divide-y md:hidden">
+        {expenses.map((e) => (
+          <button
+            type="button"
+            key={e.id}
+            onClick={() => openDetails(e)}
+            className="flex w-full justify-between gap-3 py-4 text-left text-sm"
+          >
+            <span className="min-w-0 break-words font-medium">
+              {e.title}
+              <span className="block text-xs text-slate-500">
+                {e.category?.name ?? "Uncategorized"}
+              </span>
+            </span>
+            <span className="shrink-0 text-right font-semibold">
+              {formatCurrency(e.amount)}
+              <span className="block text-xs text-teal-800">
+                {(e.dueAmount ?? 0) > 0
+                  ? formatCurrency(e.dueAmount ?? 0) + " due"
+                  : "Paid"}
+              </span>
+            </span>
+          </button>
+        ))}
+      </div>
+      <div className="hidden md:block">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Title</TableHead>
+              <TableHead>Category</TableHead>
+              <TableHead>Vendor / stage</TableHead>
+              <TableHead>Due date</TableHead>
+              <TableHead className="text-right">Amount</TableHead>
+              <TableHead className="text-right">Paid</TableHead>
+              <TableHead className="text-right">Due</TableHead>
             </TableRow>
-          ))}
-        </TableBody>
-      </Table>
+          </TableHeader>
+
+          <TableBody>
+            {expenses.map((expense) => (
+              <TableRow
+                key={expense.id}
+                onClick={() => openDetails(expense)}
+                className="cursor-pointer hover:bg-zinc-50"
+              >
+                <TableCell className="font-medium">
+                  <button className="text-left hover:underline" type="button">
+                    {expense.title}
+                  </button>
+                  {!!expense.receipts?.length && (
+                    <span className="block text-xs text-teal-700">
+                      Receipts · {expense.receipts.length}
+                    </span>
+                  )}
+                </TableCell>
+
+                <TableCell>{expense.category?.name ?? "-"}</TableCell>
+                <TableCell>
+                  {expense.vendor?.name ?? "—"}
+                  <span className="block text-xs text-zinc-500">
+                    {expense.stage?.name ?? "—"}
+                  </span>
+                </TableCell>
+                <TableCell>
+                  {expense.dueDate
+                    ? new Date(expense.dueDate).toISOString().slice(0, 10)
+                    : "—"}
+                </TableCell>
+
+                <TableCell className="text-right">
+                  {formatCurrency(expense.amount)}
+                </TableCell>
+
+                <TableCell className="text-right">
+                  {formatCurrency(expense.paidAmount)}
+                </TableCell>
+
+                <TableCell
+                  className={`text-right font-medium ${
+                    (expense.dueAmount ?? 0) > 0
+                      ? "text-red-600"
+                      : "text-green-600"
+                  }`}
+                >
+                  {formatCurrency(expense.dueAmount ?? 0)}
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </div>
 
       <ExpenseDetailsDialog
         open={detailsOpen}
         onOpenChange={setDetailsOpen}
         expense={selectedExpense}
         onExpenseUpdated={setSelectedExpense}
-        />
+      />
     </>
   );
 }

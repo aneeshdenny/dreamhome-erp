@@ -39,109 +39,120 @@ export default async function Admin({
   return (
     <main className="mx-auto w-full max-w-6xl space-y-5 p-6 [&_h2]:text-xl [&_h2]:font-semibold">
       <h1 className="text-3xl font-bold">Administration</h1>
-      <h2>Accounts</h2>
-      <p>
-        Viewers can read and export. Editors can also create and update records.
-        Admins manage settings, users and archives. Saving an account signs it
-        out on all devices.
-      </p>
-      {[null, ...users].map((u) => (
-        <AccessForm
-          key={u?.id ?? "new"}
-          path="users"
-          label={u ? "Save" : "Add account"}
-        >
-          <input name="id" type="hidden" value={u?.id ?? ""} />
-          <input
-            aria-label="Email"
-            name="email"
-            type="email"
-            required
-            readOnly={!!u}
-            defaultValue={u?.email}
-            placeholder="Email"
-          />
-          <select name="role" aria-label="Role" defaultValue={u?.role}>
-            <option>VIEWER</option>
-            <option>EDITOR</option>
-            <option>ADMIN</option>
-          </select>
-          {u && (
-            <select
-              name="status"
-              aria-label="Status"
-              defaultValue={u.active ? "enabled" : "disabled"}
-            >
-              <option>enabled</option>
-              <option>disabled</option>
+      <section className="account-panel space-y-4">
+        <h2>Accounts</h2>
+        <p>
+          Viewers can read and export. Editors can also create and update
+          records. Admins manage settings, users and archives. Saving an account
+          signs it out on all devices.
+        </p>
+        {[null, ...users].map((u) => (
+          <AccessForm
+            key={u?.id ?? "new"}
+            path="users"
+            label={u ? "Save" : "Add account"}
+          >
+            <input name="id" type="hidden" value={u?.id ?? ""} />
+            <input
+              aria-label="Email"
+              name="email"
+              type="email"
+              required
+              readOnly={!!u}
+              defaultValue={u?.email}
+              placeholder="Email"
+            />
+            <select name="role" aria-label="Role" defaultValue={u?.role}>
+              <option>VIEWER</option>
+              <option>EDITOR</option>
+              <option>ADMIN</option>
             </select>
-          )}
-          <input
-            name="password"
-            type="password"
-            autoComplete="new-password"
-            required={!u}
-            minLength={12}
-            maxLength={128}
-            placeholder={
-              u ? "Optional new password" : "Password (12+ characters)"
-            }
-          />
-        </AccessForm>
-      ))}
-      <h2>Archive</h2>
-      <p>
-        Restore the expense first to see any separately archived payments and
-        receipts.
-      </p>
-      {[
-        ...expenses.map((e) => ["expense", e.id, e.title]),
-        ...payments.map((p) => [
-          "payment",
-          p.id,
-          p.expense.title + " · " + p.amount,
-        ]),
-        ...receipts.map((r) => [
-          "receipt",
-          r.id,
-          r.expense.title + " · " + r.name,
-        ]),
-      ].map(([kind, id, name]) => (
-        <AccessForm key={id} path="restore" label="Restore">
-          <input type="hidden" name="kind" value={kind} />
-          <input type="hidden" name="id" value={id} />
-          {kind} · {name}
-        </AccessForm>
-      ))}
-      <h2>Audit history</h2>
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr>
-              <th>Time (UTC)</th>
-              <th>Account</th>
-              <th>Action</th>
-              <th>Record</th>
-            </tr>
-          </thead>
-          <tbody>
-            {events.slice(0, 50).map((e) => (
-              <tr key={e.id} className="border-t">
-                <td className="py-2">{e.createdAt.toISOString()}</td>
-                <td>{e.actor}</td>
-                <td>{e.action}</td>
-                <td>{e.target}</td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-      <nav className="flex gap-5 underline">
-        {page > 1 && <Link href={"/admin?page=" + (page - 1)}>Newer</Link>}
-        {events.length > 50 && (
-          <Link href={"/admin?page=" + (page + 1)}>Older</Link>
+            {u && (
+              <select
+                name="status"
+                aria-label="Status"
+                defaultValue={u.active ? "enabled" : "disabled"}
+              >
+                <option>enabled</option>
+                <option>disabled</option>
+              </select>
+            )}
+            <input
+              name="password"
+              type="password"
+              autoComplete="new-password"
+              required={!u}
+              minLength={12}
+              maxLength={128}
+              placeholder={
+                u ? "Optional new password" : "Password (12+ characters)"
+              }
+            />
+          </AccessForm>
+        ))}
+      </section>
+      <section className="account-panel space-y-4">
+        <h2>Archive</h2>
+        {!expenses.length && !payments.length && !receipts.length && (
+          <p>No archived records.</p>
         )}
-      </nav>
+        <p>
+          Restore the expense first to see any separately archived payments and
+          receipts.
+        </p>
+        {[
+          ...expenses.map((e) => ["expense", e.id, e.title]),
+          ...payments.map((p) => [
+            "payment",
+            p.id,
+            p.expense.title + " · " + p.amount,
+          ]),
+          ...receipts.map((r) => [
+            "receipt",
+            r.id,
+            r.expense.title + " · " + r.name,
+          ]),
+        ].map(([kind, id, name]) => (
+          <AccessForm key={id} path="restore" label="Restore">
+            <input type="hidden" name="kind" value={kind} />
+            <input type="hidden" name="id" value={id} />
+            {kind} · {name}
+          </AccessForm>
+        ))}
+      </section>
+      <section className="account-panel space-y-4">
+        <h2>Audit history</h2>
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr>
+                <th>Time (UTC)</th>
+                <th>Account</th>
+                <th>Action</th>
+                <th>Record</th>
+              </tr>
+            </thead>
+            <tbody>
+              {events.slice(0, 50).map((e) => (
+                <tr key={e.id} className="border-t">
+                  <td className="py-2">
+                    {e.createdAt.toISOString().slice(0, 19).replace("T", " ")}
+                  </td>
+                  <td>{e.actor}</td>
+                  <td>{e.action}</td>
+                  <td>{e.target}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <nav className="flex gap-5 underline">
+          {page > 1 && <Link href={"/admin?page=" + (page - 1)}>Newer</Link>}
+          {events.length > 50 && (
+            <Link href={"/admin?page=" + (page + 1)}>Older</Link>
+          )}
+        </nav>
+      </section>
     </main>
   );
 }

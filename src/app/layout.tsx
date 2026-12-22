@@ -1,6 +1,4 @@
 import { currentUser } from "@/lib/auth";
-import { AccessForm } from "@/components/access";
-import Link from "next/link";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
@@ -37,21 +35,14 @@ export default async function RootLayout({
     >
       <body data-role={user?.role} className="min-h-full flex flex-col">
         <TooltipProvider>
-          {user && (
-            <>
-              <AppHeader />
-              <div className="flex flex-wrap items-center justify-end gap-4 border-b px-6 py-2 text-sm">
-                {user.email} · {user.role}
-                {user.role === "ADMIN" && (
-                  <Link className="underline" href="/admin">
-                    Administration
-                  </Link>
-                )}
-                <AccessForm path="session" label="Sign out" />
-              </div>
-            </>
-          )}
-          {children}
+          {user && <AppHeader email={user.email} role={user.role} />}
+          <div
+            className={
+              user ? "flex min-w-0 flex-1 flex-col xl:ml-60" : "contents"
+            }
+          >
+            {children}
+          </div>
         </TooltipProvider>
       </body>
     </html>
