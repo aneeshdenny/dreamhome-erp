@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import { requirePage } from "@/lib/auth";
 import Link from "next/link";
 import { FinancePage, Ledger, Panel, Totals } from "@/components/finance";
@@ -29,17 +30,17 @@ export default async function ContributionsPage() {
         className="inline-block font-medium text-teal-800 underline"
         href="/planning?view=settlement"
       >
-        Settle contributor shares
+        <T text="Settle contributor shares" />
       </Link>
       <Panel title="By contributor">
         <p className="text-sm">
-          Record direct payments in{" "}
+          <T text="Record direct payments in" />{" "}
           <Link className="underline" href="/expenses">
-            Expenses
+            <T text="Expenses" />
           </Link>{" "}
-          and repayments in{" "}
+          <T text="and repayments in" />{" "}
           <Link className="underline" href="/loans">
-            Loans
+            <T text="Loans" />
           </Link>
           .
         </p>
@@ -67,17 +68,18 @@ export default async function ContributionsPage() {
       {pending.length > 0 && (
         <Panel title="Reconcile legacy contributions">
           <p className="text-sm">
-            Possible duplicates with the same expense, contributor and amount
-            are excluded from totals until reviewed. Import distinct entries to
-            the payment ledger. Confirm a match only if both records describe
-            the same payment.
+            <T text="Possible duplicates with the same expense, contributor and amount are excluded from totals until reviewed. Import distinct entries to the payment ledger. Confirm a match only if both records describe the same payment." />
           </p>
           {pending.map((c) => (
             <div key={c.id} className="space-y-2 border-t pt-3">
               <p>
                 {c.person.name} · {c.expense.title} ·{" "}
                 {c.paidAt.toISOString().slice(0, 10)} · {money(c.amount)} ·{" "}
-                {c.matches.length ? "Possible duplicate" : "Included in totals"}
+                {c.matches.length ? (
+                  <T text="Possible duplicate" />
+                ) : (
+                  <T text="Included in totals" />
+                )}
               </p>
               <FinanceForm
                 endpoint="/api/contributions"
@@ -121,7 +123,7 @@ export default async function ContributionsPage() {
               r.date.toLocaleDateString("en-IN", { timeZone: "UTC" }),
               r.person.name,
               r.description,
-              r.kind,
+              <T key="record" text={r.kind} />,
               money(r.amount),
             ],
           }))}

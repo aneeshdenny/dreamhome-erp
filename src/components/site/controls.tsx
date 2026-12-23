@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import type { ConstructionStage } from "@prisma/client";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -103,7 +104,7 @@ export function Expand({
   return (
     <details open={open} className="rounded-xl border bg-white p-4 text-sm">
       <summary className="cursor-pointer font-semibold text-teal-800">
-        {title}
+        <T text={title} />
       </summary>
       <div className="mt-4">{children}</div>
     </details>
@@ -126,7 +127,7 @@ export function Select({
 }) {
   return (
     <label className="grid min-w-0 gap-2 text-sm font-medium">
-      {label}
+      <T text={label} />
       <select
         className="min-w-0 truncate rounded-md border bg-white px-2 py-2 font-normal"
         required={required}
@@ -134,11 +135,17 @@ export function Select({
         defaultValue={value ?? ""}
       >
         <option value="" disabled={required}>
-          {empty ?? "Select…"}
+          <T text={empty ?? "Select…"} />
         </option>
         {options.map((o) => (
           <option key={o.id} value={o.id}>
-            {o.name}
+            {"frequency shift direction status format role"
+              .split(" ")
+              .includes(name) ? (
+              <T text={o.name} />
+            ) : (
+              o.name
+            )}
           </option>
         ))}
       </select>
@@ -200,7 +207,7 @@ export function Note({
 }) {
   return (
     <label className="grid gap-2 text-sm font-medium sm:col-span-2">
-      {label}
+      <T text={label} />
       <textarea
         className="rounded-md border p-3 font-normal"
         name={name}
@@ -217,7 +224,9 @@ export function Metrics({ items }: { items: Record<string, ReactNode> }) {
     <dl className="budget-panel grid grid-cols-2 gap-5 rounded-2xl p-5 text-white md:grid-cols-4">
       {Object.entries(items).map(([label, n]) => (
         <div key={label} className="min-w-0">
-          <dt className="text-sm text-teal-100">{label}</dt>
+          <dt className="text-sm text-teal-100">
+            <T text={label} />
+          </dt>
           <dd className="mt-1 break-words text-xl font-semibold sm:text-2xl">
             {n}
           </dd>
@@ -273,10 +282,10 @@ export function FilterForm({
       />
       <div className="flex items-center gap-3 text-sm">
         <button className="rounded-lg bg-teal-800 px-4 py-2 text-white">
-          Filter
+          <T text="Filter" />
         </button>
         <Link className="underline" href={"/construction?view=" + view}>
-          Reset
+          <T text="Reset" />
         </Link>
       </div>
     </form>

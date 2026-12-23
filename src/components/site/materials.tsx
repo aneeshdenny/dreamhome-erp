@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import { prisma } from "@/lib/prisma";
 import { Field, Panel, Ledger } from "@/components/finance";
 import type { Material } from "@prisma/client";
@@ -86,7 +87,7 @@ export async function Materials({ site }: { site: Site }) {
       />
       {low.length > 0 && (
         <p className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-          Reorder ·{" "}
+          <T text="Reorder ·" />{" "}
           {low
             .map((m) => m.name + " (" + m.onHand + " " + m.unit + " left)")
             .join(", ")}
@@ -134,8 +135,7 @@ export async function Materials({ site }: { site: Site }) {
       )}
       <Panel title="Material inventory">
         <p>
-          Use a receipt for opening stock. Quantities track site usage. Record
-          purchases separately in Expenses.
+          <T text="Use a receipt for opening stock. Quantities track site usage. Record purchases separately in Expenses." />
         </p>
         <Ledger
           labels={[

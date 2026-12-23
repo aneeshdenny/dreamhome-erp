@@ -1,5 +1,13 @@
 "use client";
+import { T } from "@/components/mobile/language";
 import { useState } from "react";
+function deviceId() {
+  try {
+    return localStorage.getItem("dream-device") ?? "";
+  } catch {
+    return "";
+  }
+}
 export function AccessForm({
   children,
   path,
@@ -20,7 +28,12 @@ export function AccessForm({
         try {
           const res = await fetch("/api/" + path, {
             method: children ? "POST" : "DELETE",
-            headers: { "Content-Type": "application/json" },
+            headers: {
+              "Content-Type": "application/json",
+              ...(!children && path === "session"
+                ? { "X-Dream-Device": deviceId() }
+                : {}),
+            },
             body: children
               ? JSON.stringify(
                   Object.fromEntries(new FormData(e.currentTarget)),
@@ -31,8 +44,20 @@ export function AccessForm({
             setMessage((await res.json()).message);
             return;
           }
-          if (path === "session") location.replace(children ? "/" : "/login");
-          else location.reload();
+          if (path === "session") {
+            if (!children) {
+              try {
+                localStorage.removeItem("dream-device");
+              } catch {}
+              if ("serviceWorker" in navigator)
+                await navigator.serviceWorker
+                  .getRegistration()
+                  .then((r) => r?.pushManager?.getSubscription())
+                  .then((s) => s?.unsubscribe())
+                  .catch(() => {});
+            }
+            location.replace(children ? "/" : "/login");
+          } else location.reload();
         } catch {
           setMessage("Request failed. Try again.");
         } finally {
@@ -45,10 +70,10 @@ export function AccessForm({
         disabled={busy}
         className="rounded-lg bg-teal-800 hover:bg-teal-900 px-4 py-2 text-white disabled:opacity-50"
       >
-        {busy ? "Please wait…" : label}
+        <T text={busy ? "Please wait…" : label} />
       </button>
       <span role="alert" className="text-red-700">
-        {message}
+        <T text={message} />
       </span>
     </form>
   );

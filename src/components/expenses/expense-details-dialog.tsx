@@ -1,6 +1,7 @@
 "use client";
-import {Receipts} from "./receipts";
-import {PaymentLabel} from "@/components/payment-fields";
+import { T } from "@/components/mobile/language";
+import { Receipts } from "./receipts";
+import { PaymentLabel } from "@/components/payment-fields";
 
 import {
   Dialog,
@@ -9,7 +10,6 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-
 
 import { EditExpensePaymentDialog } from "./edit-expense-payment-dialog";
 import { DeleteExpensePaymentButton } from "./delete-expense-payment-button";
@@ -42,14 +42,12 @@ function formatDate(value: string | Date | undefined) {
   });
 }
 
-
 export function ExpenseDetailsDialog({
   open,
   onOpenChange,
   expense: currentExpense,
   onExpenseUpdated,
 }: ExpenseDetailsDialogProps) {
-
   const router = useRouter();
   if (!currentExpense) {
     return null;
@@ -58,108 +56,111 @@ export function ExpenseDetailsDialog({
     onExpenseUpdated(updatedExpense);
     router.refresh();
   }
-    const createdAt = new Date(currentExpense.createdAt);
-    const updatedAt = new Date(currentExpense.updatedAt);
+  const createdAt = new Date(currentExpense.createdAt);
+  const updatedAt = new Date(currentExpense.updatedAt);
 
-    const hasBeenUpdated = createdAt.getTime() !== updatedAt.getTime();
-  
+  const hasBeenUpdated = createdAt.getTime() !== updatedAt.getTime();
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-2xl max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>
-            Expense Details
+            <T text="Expense Details" />
           </DialogTitle>
 
           <DialogDescription>
-            View complete information about this expense.
+            <T text="View complete information about this expense." />
           </DialogDescription>
         </DialogHeader>
 
         <div className="space-y-4">
           <div>
             <p className="text-sm text-zinc-500">
-              Title
+              <T text="Title" />
             </p>
 
-            <p className="font-medium">
-              {currentExpense.title}
-            </p>
+            <p className="font-medium">{currentExpense.title}</p>
           </div>
 
           <div>
             <p className="text-sm text-zinc-500">
-              Category
+              <T text="Category" />
             </p>
 
-            <p>
-              {currentExpense.category?.name ?? "-"}
-            </p>
+            <p>{currentExpense.category?.name ?? "-"}</p>
           </div>
 
           <div className="grid grid-cols-3 gap-4">
             <div>
               <p className="text-sm text-zinc-500">
-                Amount
+                <T text="Amount" />
               </p>
 
-              <p>
-                {formatCurrency(currentExpense.amount)}
-              </p>
+              <p>{formatCurrency(currentExpense.amount)}</p>
             </div>
 
             <div>
               <p className="text-sm text-zinc-500">
-                Paid
+                <T text="Paid" />
               </p>
 
-              <p>
-                {formatCurrency(currentExpense.paidAmount)}
-              </p>
+              <p>{formatCurrency(currentExpense.paidAmount)}</p>
             </div>
 
             <div>
               <p className="text-sm text-zinc-500">
-                Due
+                <T text="Due" />
               </p>
 
-              <p>
-                {formatCurrency(currentExpense.dueAmount ?? 0)}
-              </p>
+              <p>{formatCurrency(currentExpense.dueAmount ?? 0)}</p>
             </div>
           </div>
 
           <div>
             <p className="text-sm text-zinc-500">
-              Notes
+              <T text="Notes" />
             </p>
 
-            <p>
-              {currentExpense.note || "-"}
-            </p>
+            <p>{currentExpense.note || "-"}</p>
           </div>
-          <p className="text-sm">Vendor: {currentExpense.vendor?.name??"Unassigned"} {currentExpense.vendor?.phone} · Stage: {currentExpense.stage?.name??"Unassigned"} · Due: {currentExpense.dueDate?new Date(currentExpense.dueDate).toISOString().slice(0,10):"No date"}</p>
-          <Receipts expense={currentExpense} update={handleExpenseRefresh}/>
+          <p className="text-sm">
+            <T text="Vendor:" />{" "}
+            {currentExpense.vendor?.name ?? <T text="Unassigned" />}{" "}
+            {currentExpense.vendor?.phone} <T text="· Stage:" />{" "}
+            {currentExpense.stage?.name ?? <T text="Unassigned" />}{" "}
+            <T text="· Due:" />{" "}
+            {currentExpense.dueDate ? (
+              new Date(currentExpense.dueDate).toISOString().slice(0, 10)
+            ) : (
+              <T text="No date" />
+            )}
+          </p>
+          <Receipts expense={currentExpense} update={handleExpenseRefresh} />
           <div className="border-t pt-4">
             <div className="mb-3 flex items-center justify-between">
               <div>
                 <h3 className="font-medium">
-                  Payment History
+                  <T text="Payment History" />
                 </h3>
                 <p className="text-sm text-muted-foreground">
-                  Payments recorded for this expense.
+                  <T text="Payments recorded for this expense." />
                 </p>
               </div>
-              <div className="contents" data-write><AddExpensePaymentDialog
+              <div className="contents" data-write>
+                <AddExpensePaymentDialog
                   expenseId={currentExpense.id}
-                  remainingDue={currentExpense.dueAmount ?? 0} 
+                  remainingDue={currentExpense.dueAmount ?? 0}
                   onPaymentAdded={(updatedExpense) => {
                     handleExpenseRefresh(updatedExpense as Expense);
-                  }}/></div>
+                  }}
+                />
+              </div>
             </div>
-            {!currentExpense.payments || currentExpense.payments.length === 0 ? (
+            {!currentExpense.payments ||
+            currentExpense.payments.length === 0 ? (
               <div className="rounded-md border-dashed p-4 text-center text-sm text-muted-foreground">
-                No payments recorded yet.
+                <T text="No payments recorded yet." />
               </div>
             ) : (
               <div className="space-y-3">
@@ -172,21 +173,32 @@ export function ExpenseDetailsDialog({
                         </p>
 
                         <p className="text-sm text-muted-foreground">
-                          {payment.fundingSource.type === "HOME_LOAN" ? "Home Loan" : "Contributor"}
+                          {payment.fundingSource.type === "HOME_LOAN" ? (
+                            <T text="Home Loan" />
+                          ) : (
+                            <T text="Contributor" />
+                          )}
                         </p>
                       </div>
                       <div className="flex items-center gap-1">
-                        <div className="contents" data-write><EditExpensePaymentDialog
-                          payment={payment}
-                          onPaymentUpdated={(updatedExpense) => handleExpenseRefresh(updatedExpense as Expense)}
-                        /></div>
-                        <div className="contents" data-admin><DeleteExpensePaymentButton
+                        <div className="contents" data-write>
+                          <EditExpensePaymentDialog
+                            payment={payment}
+                            onPaymentUpdated={(updatedExpense) =>
+                              handleExpenseRefresh(updatedExpense as Expense)
+                            }
+                          />
+                        </div>
+                        <div className="contents" data-admin>
+                          <DeleteExpensePaymentButton
                             paymentId={payment.id}
                             paymentAmount={payment.amount}
                             fundingSourceName={payment.fundingSource.name}
-                            onPaymentDeleted={(updatedExpense) => handleExpenseRefresh(updatedExpense as Expense)}
-                          /></div>
-                        
+                            onPaymentDeleted={(updatedExpense) =>
+                              handleExpenseRefresh(updatedExpense as Expense)
+                            }
+                          />
+                        </div>
                       </div>
 
                       <p className="font-semibold">
@@ -196,10 +208,9 @@ export function ExpenseDetailsDialog({
                     <div className="mt-2 text-sm text-muted-foreground">
                       {formatDate(payment.paidAt)}
                     </div>
-                    <PaymentLabel payment={payment}/>{payment.note && (
-                      <p className="mt-2 text-sm">
-                        {payment.note}
-                      </p>
+                    <PaymentLabel payment={payment} />
+                    {payment.note && (
+                      <p className="mt-2 text-sm">{payment.note}</p>
                     )}
                   </div>
                 ))}
@@ -208,26 +219,31 @@ export function ExpenseDetailsDialog({
           </div>
           <div className="border-t pt-4 space-y-2 text-sm text-muted-foreground">
             <div>
-                Created On:{" "}
-                 {formatDate(currentExpense.createdAt)}
+              <T text="Created On:" /> {formatDate(currentExpense.createdAt)}
             </div>
 
             {hasBeenUpdated && (
-             <div>
-              Last Updated:{" "}
-             {formatDate(currentExpense.updatedAt)}
-                </div>
-                )}
-            </div>
+              <div>
+                <T text="Last Updated:" />{" "}
+                {formatDate(currentExpense.updatedAt)}
+              </div>
+            )}
+          </div>
           <div className="flex justify-end gap-2 border-t pt-4">
-            <div className="contents" data-write><EditExpenseDialog expense={currentExpense}
-                onUpdated={onExpenseUpdated} /></div>
+            <div className="contents" data-write>
+              <EditExpenseDialog
+                expense={currentExpense}
+                onUpdated={onExpenseUpdated}
+              />
+            </div>
 
-            <div className="contents" data-admin><DeleteExpenseButton
+            <div className="contents" data-admin>
+              <DeleteExpenseButton
                 expenseId={currentExpense.id}
                 onDeleted={() => onOpenChange(false)}
-            /></div>
+              />
             </div>
+          </div>
         </div>
       </DialogContent>
     </Dialog>

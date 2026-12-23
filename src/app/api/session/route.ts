@@ -50,16 +50,21 @@ export async function POST(request: Request) {
   });
   return Response.json({ ok: true });
 }
-export async function DELETE() {
+export async function DELETE(request: Request) {
   if (!(await sameOrigin())) return error("Invalid origin", 403);
   const jar = await cookies();
   const tokenHash = digest(jar.get(cookie)?.value ?? "");
   await prisma.$transaction(async (tx) => {
     const session = await tx.session.findUnique({
       where: { tokenHash },
-      select: { user: { select: { email: true } } },
+      select: { userId: true, user: { select: { email: true } } },
     });
     if (session) {
+      const device = request.headers.get("X-Dream-Device");
+      if (device)
+        await tx.pushDevice.deleteMany({
+          where: { id: device, userId: session.userId },
+        });
       await tx.session.deleteMany({ where: { tokenHash } });
       await tx.auditLog.create({
         data: {

@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/mobile/language";
 
 import { useState } from "react";
 
@@ -32,7 +33,7 @@ export function ExpensesTable({ expenses }: ExpensesTableProps) {
     <>
       {!expenses.length && (
         <p className="py-6 text-center text-sm text-slate-500">
-          No expenses found. Try changing the filters.
+          <T text="No expenses found. Try changing the filters." />
         </p>
       )}
       <div className="divide-y md:hidden">
@@ -46,15 +47,17 @@ export function ExpensesTable({ expenses }: ExpensesTableProps) {
             <span className="min-w-0 break-words font-medium">
               {e.title}
               <span className="block text-xs text-slate-500">
-                {e.category?.name ?? "Uncategorized"}
+                {e.category?.name ?? <T text="Uncategorized" />}
               </span>
             </span>
             <span className="shrink-0 text-right font-semibold">
               {formatCurrency(e.amount)}
               <span className="block text-xs text-teal-800">
-                {(e.dueAmount ?? 0) > 0
-                  ? formatCurrency(e.dueAmount ?? 0) + " due"
-                  : "Paid"}
+                {(e.dueAmount ?? 0) > 0 ? (
+                  <T text={formatCurrency(e.dueAmount ?? 0) + " due"} />
+                ) : (
+                  <T text="Paid" />
+                )}
               </span>
             </span>
           </button>
@@ -64,13 +67,27 @@ export function ExpensesTable({ expenses }: ExpensesTableProps) {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Title</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Vendor / stage</TableHead>
-              <TableHead>Due date</TableHead>
-              <TableHead className="text-right">Amount</TableHead>
-              <TableHead className="text-right">Paid</TableHead>
-              <TableHead className="text-right">Due</TableHead>
+              <TableHead>
+                <T text="Title" />
+              </TableHead>
+              <TableHead>
+                <T text="Category" />
+              </TableHead>
+              <TableHead>
+                <T text="Vendor / stage" />
+              </TableHead>
+              <TableHead>
+                <T text="Due date" />
+              </TableHead>
+              <TableHead className="text-right">
+                <T text="Amount" />
+              </TableHead>
+              <TableHead className="text-right">
+                <T text="Paid" />
+              </TableHead>
+              <TableHead className="text-right">
+                <T text="Due" />
+              </TableHead>
             </TableRow>
           </TableHeader>
 
@@ -87,7 +104,7 @@ export function ExpensesTable({ expenses }: ExpensesTableProps) {
                   </button>
                   {!!expense.receipts?.length && (
                     <span className="block text-xs text-teal-700">
-                      Receipts · {expense.receipts.length}
+                      <T text="Receipts ·" /> {expense.receipts.length}
                     </span>
                   )}
                 </TableCell>

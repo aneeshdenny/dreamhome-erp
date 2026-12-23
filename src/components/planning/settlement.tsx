@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import Link from "next/link";
 import type { Role } from "@prisma/client";
 import { Field, Ledger, Panel } from "@/components/finance";
@@ -37,25 +38,23 @@ export function SettlementView({
             pending || !weight ? "Pending" : money(sum(suggestions)),
         }).map(([label, v]) => (
           <div key={label}>
-            {label}
+            <T text={label} />
             <p className="mt-1 text-2xl font-semibold text-white">{v}</p>
           </div>
         ))}
       </section>
       {pending > 0 && (
         <p className="rounded-xl bg-amber-50 p-4 text-amber-900">
-          Balances are provisional.{" "}
+          <T text="Balances are provisional." />{" "}
           <Link className="underline" href="/contributions">
-            Reconcile possible duplicate contributions
+            <T text="Reconcile possible duplicate contributions" />
           </Link>{" "}
-          before recording transfers.
+          <T text="before recording transfers." />
         </p>
       )}
       <Panel title="Contribution settlement">
         <p>
-          Direct contributions and EMI payments count towards each share. The
-          net paid amount includes transfers sent and subtracts transfers
-          received. Loan-funded purchases are excluded.
+          <T text="Direct contributions and EMI payments count towards each share. The net paid amount includes transfers sent and subtracts transfers received. Loan-funded purchases are excluded." />
         </p>
         <Ledger
           labels={[
@@ -87,7 +86,11 @@ export function SettlementView({
                       : "font-semibold text-teal-800"
                   }
                 >
-                  {p.balance.lt(0) ? "Pays " : "Receives "}
+                  {p.balance.lt(0) ? (
+                    <T text="Pays " />
+                  ) : (
+                    <T text="Receives " />
+                  )}
                   {money(p.balance.abs())}
                 </span>
               ),
@@ -95,21 +98,18 @@ export function SettlementView({
           }))}
         />
         <p className="text-slate-600">
-          Everyone starts with equal weight, including active contributors with
-          no payments.{" "}
+          <T text="Everyone starts with equal weight, including active contributors with no payments." />{" "}
           <Link className="text-teal-800 underline" href="/funding-sources">
-            View funding sources
+            <T text="View funding sources" />
           </Link>
         </p>
         {role === "ADMIN" && people.length > 0 && (
           <details>
             <summary className="cursor-pointer font-medium text-teal-800">
-              Adjust contribution shares
+              <T text="Adjust contribution shares" />
             </summary>
             <p className="my-3">
-              Use whole numbers from 0 to 10,000. Weights of 3 and 2 split costs
-              60% and 40%. Zero removes the target while keeping any credit.
-              Changes recalculate all balances.
+              <T text="Use whole numbers from 0 to 10,000. Weights of 3 and 2 split costs 60% and 40%. Zero removes the target while keeping any credit. Changes recalculate all balances." />
             </p>
             <FinanceForm
               key={people.map((p) => p.id + ":" + p.weight).join(",")}
@@ -138,14 +138,15 @@ export function SettlementView({
         <Panel title="Suggested transfers">
           {!suggestions.length ? (
             <p>
-              {weight
-                ? "All contributions are balanced."
-                : "Set at least one positive weight."}
+              {weight ? (
+                <T text="All contributions are balanced." />
+              ) : (
+                <T text="Set at least one positive weight." />
+              )}
             </p>
           ) : (
             <p>
-              Record only payments already made outside DreamHome. This updates
-              balances without moving funds or changing construction expenses.
+              <T text="Record only payments already made outside DreamHome. This updates balances without moving funds or changing construction expenses." />
             </p>
           )}
           {suggestions.map((row) => (
@@ -160,7 +161,7 @@ export function SettlementView({
               {role !== "VIEWER" && (
                 <details>
                   <summary className="mb-3 cursor-pointer text-teal-800">
-                    Record completed transfer
+                    <T text="Record completed transfer" />
                   </summary>
                   <FinanceForm
                     key={row.amount.toString()}
@@ -221,7 +222,9 @@ export function SettlementView({
                 "Recorded"
               ) : (
                 <details key="void">
-                  <summary className="cursor-pointer">Recorded</summary>
+                  <summary className="cursor-pointer">
+                    <T text="Recorded" />
+                  </summary>
                   <FinanceForm
                     endpoint="/api/settlements"
                     label="Void transfer"

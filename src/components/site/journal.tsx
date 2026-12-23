@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import Link from "next/link";
 import Image from "next/image";
 import type { SiteLog } from "@prisma/client";
@@ -149,8 +150,7 @@ export async function Journal({
                 required
               />
               <p className="text-xs text-slate-600 sm:col-span-2">
-                Photos are stored as JPEGs up to 2,560 pixels on the longest
-                side. Location metadata is removed.
+                <T text="Photos are stored as JPEGs up to 2,560 pixels on the longest side. Location metadata is removed." />
               </p>
             </SiteForm>
           ) : (
@@ -161,7 +161,11 @@ export async function Journal({
       <FilterForm site={site} view={view} filter={{ stage, date }} />
       <Panel title={photos ? "Progress gallery" : "Daily activity log"}>
         {!entries.length && (
-          <p>No matching {photos ? "photos" : "entries"} yet.</p>
+          <p>
+            <T text="No matching" />{" "}
+            {photos ? <T text="photos" /> : <T text="entries" />}{" "}
+            <T text="yet." />
+          </p>
         )}
         <div
           className={
@@ -195,13 +199,14 @@ export async function Journal({
                 ) : (
                   <>
                     <h3 className="font-semibold">
-                      {iso(row.date)} · {row.stage?.name ?? "General site"}
+                      {iso(row.date)} ·{" "}
+                      {row.stage?.name ?? <T text="General site" />}
                       {row.weather ? " · " + row.weather : ""}
                     </h3>
                     <p className="whitespace-pre-wrap">{row.activity}</p>
                     {row.blockers && (
                       <p className="whitespace-pre-wrap rounded-lg bg-amber-50 p-3 text-amber-950">
-                        Delays and next steps · {row.blockers}
+                        <T text="Delays and next steps ·" /> {row.blockers}
                       </p>
                     )}
                     {site.canEdit && (
@@ -237,8 +242,16 @@ export async function Journal({
           })}
         </div>
         <nav className="flex gap-4 text-teal-800 underline">
-          {page > 1 && <Link href={url(page - 1)}>Newer</Link>}
-          {entries.length > 12 && <Link href={url(page + 1)}>Older</Link>}
+          {page > 1 && (
+            <Link href={url(page - 1)}>
+              <T text="Newer" />
+            </Link>
+          )}
+          {entries.length > 12 && (
+            <Link href={url(page + 1)}>
+              <T text="Older" />
+            </Link>
+          )}
         </nav>
       </Panel>
       <Archive

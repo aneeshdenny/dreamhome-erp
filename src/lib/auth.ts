@@ -18,7 +18,19 @@ export async function currentUser() {
       expiresAt: { gt: new Date() },
       user: { active: true },
     },
-    select: { user: { select: { id: true, email: true, role: true } } },
+    select: {
+      user: {
+        select: {
+          id: true,
+          email: true,
+          role: true,
+          displayName: true,
+          language: true,
+          theme: true,
+          avatar: true,
+        },
+      },
+    },
   });
   return session?.user ?? null;
 }

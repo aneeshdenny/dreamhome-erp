@@ -1,5 +1,6 @@
 "use client";
-import {PaymentFields} from "@/components/payment-fields";
+import { T, useT } from "@/components/mobile/language";
+import { PaymentFields } from "@/components/payment-fields";
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -66,6 +67,8 @@ export function AddExpensePaymentDialog({
   remainingDue,
   onPaymentAdded,
 }: AddExpensePaymentDialogProps) {
+  const t = useT();
+
   const router = useRouter();
 
   const [open, setOpen] = useState(false);
@@ -91,7 +94,8 @@ export function AddExpensePaymentDialog({
       const result = await response.json();
 
       const activeSources = result.data.filter(
-        (source: FundingSource) => source.isActive && (source.type !== "HOME_LOAN" || source.loanId)
+        (source: FundingSource) =>
+          source.isActive && (source.type !== "HOME_LOAN" || source.loanId),
       );
 
       setFundingSources(activeSources);
@@ -100,9 +104,7 @@ export function AddExpensePaymentDialog({
     loadFundingSources();
   }, [open]);
 
-  async function handleSubmit(
-    event: React.FormEvent<HTMLFormElement>
-  ) {
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const paymentForm = new FormData(event.currentTarget);
@@ -134,7 +136,9 @@ export function AddExpensePaymentDialog({
         body: JSON.stringify({
           expenseId,
           fundingSourceId,
-          amount: numericAmount,method:paymentForm.get("method"),reference:paymentForm.get("reference"),
+          amount: numericAmount,
+          method: paymentForm.get("method"),
+          reference: paymentForm.get("reference"),
           paidAt,
           note: note.trim() || undefined,
         }),
@@ -157,7 +161,6 @@ export function AddExpensePaymentDialog({
 
       // We will improve this callback after the API returns
       // the refreshed expense object.
-      
     } finally {
       setLoading(false);
     }
@@ -167,33 +170,36 @@ export function AddExpensePaymentDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button size="sm" disabled={remainingDue <= 0}>
-          Add Payment
+          <T text="Add Payment" />
         </Button>
       </DialogTrigger>
 
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
-          <DialogTitle>Add Payment</DialogTitle>
+          <DialogTitle>
+            <T text="Add Payment" />
+          </DialogTitle>
 
           <DialogDescription>
-            Record a payment against this expense.
+            <T text="Record a payment against this expense." />
           </DialogDescription>
         </DialogHeader>
 
         <div className="rounded-md bg-muted p-3 text-sm">
-          Remaining due: ₹{remainingDue.toLocaleString("en-IN")}
+          <T text="Remaining due: ₹" />
+          {remainingDue.toLocaleString("en-IN")}
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-4"><PaymentFields/>
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <PaymentFields />
           <div className="space-y-2">
-            <Label>Funding Source</Label>
+            <Label>
+              <T text="Funding Source" />
+            </Label>
 
-            <Select
-              value={fundingSourceId}
-              onValueChange={setFundingSourceId}
-            >
+            <Select value={fundingSourceId} onValueChange={setFundingSourceId}>
               <SelectTrigger>
-                <SelectValue placeholder="Select funding source" />
+                <SelectValue placeholder={t("Select funding source")} />
               </SelectTrigger>
 
               <SelectContent>
@@ -207,7 +213,9 @@ export function AddExpensePaymentDialog({
           </div>
 
           <div className="space-y-2">
-            <Label>Amount</Label>
+            <Label>
+              <T text="Amount" />
+            </Label>
 
             <Input
               type="number"
@@ -216,13 +224,15 @@ export function AddExpensePaymentDialog({
               step="0.01"
               value={amount}
               onChange={(event) => setAmount(event.target.value)}
-              placeholder="Enter payment amount"
+              placeholder={t("Enter payment amount")}
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label>Paid Date</Label>
+            <Label>
+              <T text="Paid Date" />
+            </Label>
 
             <Input
               type="date"
@@ -233,17 +243,19 @@ export function AddExpensePaymentDialog({
           </div>
 
           <div className="space-y-2">
-            <Label>Notes</Label>
+            <Label>
+              <T text="Notes" />
+            </Label>
 
             <Textarea
               value={note}
               onChange={(event) => setNote(event.target.value)}
-              placeholder="Optional payment note"
+              placeholder={t("Optional payment note")}
             />
           </div>
 
           <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? "Saving..." : "Save Payment"}
+            {loading ? <T text="Saving..." /> : <T text="Save Payment" />}
           </Button>
         </form>
       </DialogContent>

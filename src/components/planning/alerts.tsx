@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import Link from "next/link";
 import { TriangleAlert } from "lucide-react";
 import { prisma } from "@/lib/prisma";
@@ -33,33 +34,42 @@ export function BudgetAlerts({
       <div className="flex flex-wrap justify-between gap-2">
         <h2 className="flex items-center gap-2 font-semibold">
           <TriangleAlert size={17} />
-          Budget alerts
+          <T text="Budget alerts" />
         </h2>
         {compact && (
           <Link className="underline" href="/planning">
-            Review plan
+            <T text="Review plan" />
           </Link>
         )}
       </div>
       {predicted && (
-        <p>Forecast exceeds the project budget by {money(excess!)}.</p>
+        <p>
+          <T text="Forecast exceeds the project budget by" /> {money(excess!)}.
+        </p>
       )}
       {(compact ? alerts.slice(0, 3) : alerts).map((a) => (
         <p key={a.scope + a.id}>
           <strong>
-            {a.scope} · {a.name}
+            <T text={a.scope} /> · {a.name}
           </strong>{" "}
           —{" "}
-          {a.used === null
-            ? "Zero budget"
-            : a.threshold + "% threshold reached"}{" "}
-          · {money(a.actual)} of {money(a.budget!)}
-          {a.variance?.lt(0) ? " · " + money(a.variance.abs()) + " over" : ""}
+          {a.used === null ? (
+            <T text="Zero budget" />
+          ) : (
+            <T text={a.threshold + "% threshold reached"} />
+          )}{" "}
+          · {money(a.actual)} <T text="of" /> {money(a.budget!)}
+          {a.variance?.lt(0) && (
+            <>
+              {" "}
+              · {money(a.variance.abs())} <T text="over" />
+            </>
+          )}
         </p>
       ))}
       {compact && alerts.length > 3 && (
         <Link href="/planning" className="block underline">
-          View {alerts.length - 3} more
+          <T text="View" /> {alerts.length - 3} <T text="more" />
         </Link>
       )}
     </aside>

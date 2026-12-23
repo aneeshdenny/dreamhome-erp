@@ -1,3 +1,5 @@
+import { T } from "@/components/mobile/language";
+import { ExpenseChart } from "./mobile/charts";
 import { DashboardAlerts } from "./planning/alerts";
 import { DueReminders } from "@/components/due-reminders";
 import Link from "next/link";
@@ -24,9 +26,11 @@ export type OverviewProps = { searchParams: Promise<Filters> };
 const cash = (value: Money | null) =>
   value === null ? "Pending" : money(value);
 const action =
-  "inline-flex items-center justify-center gap-2 rounded-lg border bg-white px-3 py-2 text-sm font-medium hover:bg-zinc-100";
+  "inline-flex min-h-11 items-center justify-center gap-2 rounded-lg border bg-white px-2 py-2 text-sm font-medium sm:px-3 hover:bg-zinc-100";
 const empty = (
-  <p className="py-4 text-sm text-zinc-500">No activity for these dates.</p>
+  <p className="py-4 text-sm text-zinc-500">
+    <T text="No activity for these dates." />
+  </p>
 );
 
 function Meter({
@@ -98,10 +102,10 @@ export async function FinancialOverview({
     return (
       <main className="p-8">
         <h1 className="mb-4 font-semibold">
-          Choose valid dates with the start on or before the end.
+          <T text="Choose valid dates with the start on or before the end." />
         </h1>
         <Link href={path} className={action}>
-          Reset dates
+          <T text="Reset dates" />
         </Link>
       </main>
     );
@@ -110,34 +114,43 @@ export async function FinancialOverview({
   const used = r.budget ? percent(r.spent, r.budget) : null;
   const left = r.budget?.minus(r.spent);
   const months = detailed ? r.monthly : r.monthly.slice(-12);
-  const peak = months.reduce((n, m) => Math.max(n, m.amount.toNumber()), 0);
+
   const due = r.items.filter((e) => e.due.gt(0));
   return (
     <main className="min-w-0 flex-1 bg-zinc-50 px-4 py-7 text-zinc-900 sm:px-8">
-      <div className="mx-auto max-w-6xl space-y-5">
+      <div className="mx-auto max-w-6xl space-y-4 sm:space-y-5">
         <header className="flex flex-wrap items-center justify-between gap-4">
           <div>
             <h1 className="text-3xl font-bold tracking-tight">
-              {detailed ? "Financial reports" : "Construction overview"}
+              {detailed ? (
+                <T text="Financial reports" />
+              ) : (
+                <T text="Construction overview" />
+              )}
             </h1>
             <p className="mt-1 text-sm text-zinc-500">
-              All projects · {r.label} · INR
+              <T text="All projects ·" /> <T text={r.label} />{" "}
+              <T text="· INR" />
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="grid w-full grid-cols-[1fr_auto_auto] gap-2 sm:flex sm:w-auto sm:flex-wrap">
             <Link
               className={action}
               href={(detailed ? "/" : "/reports") + "?" + query}
             >
-              {detailed ? "Dashboard" : "Detailed reports"}
-              <ArrowRight size={15} />
+              {detailed ? (
+                <T text="Dashboard" />
+              ) : (
+                <T text="Detailed reports" />
+              )}
+              <ArrowRight className="hidden sm:inline" size={15} />
             </Link>
             <a className={action} href={"/api/reports?format=pdf&" + query}>
-              <FileText size={16} />
+              <FileText className="hidden sm:inline" size={16} />
               PDF
             </a>
             <a className={action} href={"/api/reports?format=xlsx&" + query}>
-              <FileSpreadsheet size={16} />
+              <FileSpreadsheet className="hidden sm:inline" size={16} />
               Excel
             </a>
           </div>
@@ -145,42 +158,47 @@ export async function FinancialOverview({
         <form
           action={path}
           method="get"
-          className="flex flex-wrap items-end gap-3 text-sm"
+          className="grid grid-cols-2 items-end gap-2 text-sm sm:flex sm:flex-wrap sm:gap-3"
         >
           {(["from", "to"] as const).map((key) => (
             <label key={key} className="grid gap-1 font-medium">
-              {key === "from" ? "From" : "Through"}
+              {key === "from" ? <T text="From" /> : <T text="Through" />}
               <input
-                className="rounded-lg border bg-white px-3 py-2"
+                className="min-w-0 rounded-lg border bg-white px-2 py-2 sm:px-3"
                 type="date"
                 name={key}
                 defaultValue={period[key]}
               />
             </label>
           ))}
-          <button className="rounded-lg bg-teal-800 px-5 py-2.5 font-medium text-white hover:bg-teal-900">
-            Apply dates
+          <button className="rounded-lg bg-teal-800 px-2 sm:px-5 py-2.5 font-medium text-white hover:bg-teal-900">
+            <T text="Apply dates" />
           </button>
-          <Link className="px-2 py-2 underline" href={path}>
-            All dates
+          <Link className="px-2 py-2 text-center underline" href={path}>
+            <T text="All dates" />
           </Link>
         </form>
         {!detailed && <DashboardAlerts />}
-        <section className="budget-panel rounded-2xl bg-teal-950 p-6 text-white">
+        <section className="budget-panel rounded-2xl bg-teal-950 p-4 sm:p-6 text-white">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="text-sm text-teal-100">
-                Budget utilization · all dates
+                <T text="Budget utilization · all dates" />
               </h2>
               <p className="mt-2 text-2xl font-semibold tabular-nums">
                 {money(r.spent)}{" "}
                 <span className="text-base font-normal text-teal-100">
-                  of {r.budget ? money(r.budget) : "unassigned budget"}
+                  <T text="of" />{" "}
+                  {r.budget ? money(r.budget) : <T text="unassigned budget" />}
                 </span>
               </p>
             </div>
             <p className="text-lg font-medium">
-              {used === null ? "No positive budget set" : used + "% used"}
+              {used === null ? (
+                <T text="No positive budget set" />
+              ) : (
+                <T text={used + "% used"} />
+              )}
             </p>
           </div>
           <div className="my-4">
@@ -192,18 +210,23 @@ export async function FinancialOverview({
           {left && (
             <p className="text-sm text-teal-100">
               {money(left.abs())}{" "}
-              {left.isNegative() ? "over budget" : "remaining"} · includes
-              unpaid expenses
+              {left.isNegative() ? (
+                <T text="over budget" />
+              ) : (
+                <T text="remaining" />
+              )}{" "}
+              <T text="· includes unpaid expenses" />
             </p>
           )}
           <Link
             className="mt-3 inline-flex items-center gap-1 text-sm font-medium hover:underline"
             href="/planning"
           >
-            Budget forecast and cash flow <ArrowRight size={15} />
+            <T text="Budget forecast and cash flow" />{" "}
+            <ArrowRight className="hidden sm:inline" size={15} />
           </Link>
         </section>
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-4">
           {[
             {
               title: "Expenses",
@@ -237,23 +260,23 @@ export async function FinancialOverview({
             <Link
               href={href}
               key={title}
-              className="rounded-xl border bg-white p-4 shadow-xs transition hover:border-teal-500 hover:shadow-md"
+              className="min-w-0 rounded-xl border bg-white p-3 sm:p-4 shadow-xs transition hover:border-teal-500 hover:shadow-md"
             >
               <h2 className="flex items-center gap-2 text-sm text-zinc-600">
                 <Icon size={16} className="text-teal-700" />
-                {title}
+                <T text={title} />
               </h2>
-              <p className="my-2 text-2xl font-semibold tabular-nums">
-                {cash(value)}
+              <p className="my-2 text-lg sm:text-2xl font-semibold tabular-nums">
+                <T text={cash(value)} />
               </p>
-              <p className="text-xs text-zinc-500">{sub}</p>
+              <p className="text-xs text-zinc-500">
+                <T text={sub} />
+              </p>
             </Link>
           ))}
         </div>
         <p className="text-xs leading-5 text-zinc-600">
-          Dates include both endpoints in IST. Expenses use the date recorded
-          and show current balances. Contributions and funding use payment
-          dates.
+          <T text="Dates include both endpoints in IST. Expenses use the date recorded and show current balances. Contributions and funding use payment dates." />
         </p>
         {!detailed && <DueReminders />}
         {r.pending > 0 && (
@@ -261,51 +284,41 @@ export async function FinancialOverview({
             href="/contributions"
             className="block rounded-lg bg-amber-100 p-3 text-sm"
           >
-            {r.pending} possible duplicate contributions excluded. Review
-            entries →
+            {r.pending}{" "}
+            <T text="possible duplicate contributions excluded. Review entries →" />
           </Link>
         )}
         <div className="grid gap-5 lg:grid-cols-2">
           <Panel title="Monthly expenses">
             <p className="text-xs text-zinc-500">
-              {detailed ? "All active months" : "Last 12 active months"} · by
-              date recorded
+              {detailed ? (
+                <T text="All active months" />
+              ) : (
+                <T text="Last 12 active months" />
+              )}{" "}
+              <T text="· by date recorded" />
             </p>
-            {months.length ? (
-              <div className="max-h-96 overflow-auto">
-                <div className="grid grid-cols-[repeat(auto-fit,minmax(6.5rem,1fr))] gap-3 pb-2">
-                  {months.map((m) => (
-                    <div
-                      key={m.name}
-                      className="min-w-24 flex-1 text-center text-xs"
-                    >
-                      <div className="flex h-44 flex-col items-center justify-end gap-2 border-b">
-                        <span className="font-medium">{money(m.amount)}</span>
-                        <div
-                          className="w-9 rounded-t bg-teal-600"
-                          style={{
-                            height:
-                              (peak ? (m.amount.toNumber() / peak) * 140 : 0) +
-                              "px",
-                          }}
-                        />
-                      </div>
-                      <div className="pt-2">
-                        {new Date(m.name + "-01T00:00:00Z").toLocaleDateString(
-                          "en-IN",
-                          { month: "short", year: "numeric", timeZone: "UTC" },
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            ) : (
-              empty
-            )}
+            <ExpenseChart
+              {...period}
+              rows={months.map((m) => ({
+                name: m.name,
+                id: m.name,
+                amount: m.amount.toNumber(),
+                paid: m.paid.toNumber(),
+              }))}
+            />
           </Panel>
           <Panel title="Spending by category">
-            <Bars rows={r.categories} total={r.total} />
+            <ExpenseChart
+              {...period}
+              category
+              rows={r.categories.map((m) => ({
+                name: m.name,
+                id: m.id,
+                amount: m.amount.toNumber(),
+                paid: m.paid.toNumber(),
+              }))}
+            />
           </Panel>
           <Panel title="Contributor breakdown">
             <Bars rows={r.contributors} total={r.contributed} />
@@ -313,7 +326,7 @@ export async function FinancialOverview({
               className="text-sm text-teal-800 underline"
               href="/contributions"
             >
-              All contribution records
+              <T text="All contribution records" />
             </Link>
           </Panel>
           <Panel title="Loan repayment progress · all dates">
@@ -328,24 +341,29 @@ export async function FinancialOverview({
                       <div className="flex flex-wrap justify-between gap-2">
                         <strong>{l.name}</strong>
                         <span>
-                          {pct !== null
-                            ? pct + "% repaid"
-                            : l.outstanding === null
-                              ? "Allocation pending"
-                              : "No disbursement"}
+                          {pct !== null ? (
+                            <T text={pct + "% repaid"} />
+                          ) : l.outstanding === null ? (
+                            <T text="Allocation pending" />
+                          ) : (
+                            <T text="No disbursement" />
+                          )}
                         </span>
                       </div>
                       <Meter value={pct ?? 0} color="bg-indigo-500" />
                       <p className="text-xs text-zinc-600">
-                        Principal repaid {cash(l.principal)} · Disbursed{" "}
-                        {cash(l.disbursed)} · Outstanding {cash(l.outstanding)}
+                        <T text="Principal repaid" />{" "}
+                        <T text={cash(l.principal)} /> <T text="· Disbursed" />{" "}
+                        <T text={cash(l.disbursed)} />{" "}
+                        <T text="· Outstanding" />{" "}
+                        <T text={cash(l.outstanding)} />
                       </p>
                     </div>
                   );
                 })
               : empty}
             <Link className="text-sm text-teal-800 underline" href="/loans">
-              Manage loans
+              <T text="Manage loans" />
             </Link>
           </Panel>
         </div>
@@ -354,7 +372,16 @@ export async function FinancialOverview({
             labels={["Expense", "Category", "Paid", "Due"]}
             rows={due.map((e) => ({
               id: e.id,
-              cells: [e.name, e.category, money(e.paid), money(e.due)],
+              cells: [
+                e.name,
+                e.categoryId ? (
+                  e.category
+                ) : (
+                  <T key="category" text="Uncategorized" />
+                ),
+                money(e.paid),
+                money(e.due),
+              ],
             }))}
           />
         </Panel>
@@ -366,7 +393,11 @@ export async function FinancialOverview({
                 rows={r.categories.map((g) => ({
                   id: g.id,
                   cells: [
-                    g.name,
+                    g.id === "none" ? (
+                      <T key="category" text="Uncategorized" />
+                    ) : (
+                      g.name
+                    ),
                     money(g.amount),
                     money(g.paid),
                     money(g.amount.minus(g.paid)),
@@ -390,7 +421,7 @@ export async function FinancialOverview({
             </Panel>
             <Panel title="Payments by funding source">
               <p className="text-xs text-zinc-500">
-                Only payments linked to a funding source are included.
+                <T text="Only payments linked to a funding source are included." />
               </p>
               <Ledger
                 labels={["Source", "Type", "Paid"]}
@@ -416,7 +447,16 @@ export async function FinancialOverview({
             labels={["Recorded", "Title", "Category", "Amount"]}
             rows={r.items.slice(0, detailed ? undefined : 10).map((e) => ({
               id: e.id,
-              cells: [e.date, e.name, e.category, money(e.amount)],
+              cells: [
+                e.date,
+                e.name,
+                e.categoryId ? (
+                  e.category
+                ) : (
+                  <T key="category" text="Uncategorized" />
+                ),
+                money(e.amount),
+              ],
             }))}
           />
         </Panel>

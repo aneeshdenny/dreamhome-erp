@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import { Field, Ledger, Panel } from "@/components/finance";
 import { Select } from "@/components/site/controls";
 import { prisma } from "@/lib/prisma";
@@ -22,8 +23,8 @@ function timestamp(date: Date) {
 function Consent() {
   return (
     <label className="flex items-start gap-2 text-sm sm:col-span-2">
-      <input className="mt-1" name="confirm" type="checkbox" />I confirm that
-      each recipient has opted in to receive this financial information.
+      <input className="mt-1" name="confirm" type="checkbox" />
+      <T text="I confirm that each recipient has opted in to receive this financial information." />
     </label>
   );
 }
@@ -96,20 +97,26 @@ export async function Notifications({
     <>
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border bg-white p-4 text-sm">
         <span>
-          Last scheduler check ·{" "}
-          {config?.checkedAt
-            ? timestamp(config.checkedAt)
-            : "Waiting for first run"}
+          <T text="Last scheduler check ·" />{" "}
+          {config?.checkedAt ? (
+            timestamp(config.checkedAt)
+          ) : (
+            <T text="Waiting for first run" />
+          )}
         </span>
-        <span>Email · {status(ready.email)}</span>
-        {!reports && <span>WhatsApp · {status(ready.whatsapp)}</span>}
+        <span>
+          <T text="Email ·" /> <T text={status(ready.email)} />
+        </span>
+        {!reports && (
+          <span>
+            <T text="WhatsApp ·" /> <T text={status(ready.whatsapp)} />
+          </span>
+        )}
       </div>
       {reports ? (
         <Panel title="Schedule a financial report">
           <p className={hint}>
-            Save the latest complete Monday–Sunday week or calendar month,
-            including all projects. The first file is prepared on the next
-            scheduler check. Leave email blank for local downloads only.
+            <T text="Save the latest complete Monday–Sunday week or calendar month, including all projects. The first file is prepared on the next scheduler check. Leave email blank for local downloads only." />
           </p>
           <Action
             projectId={projectId}
@@ -148,9 +155,7 @@ export async function Notifications({
       ) : (
         <Panel title="Daily payment reminders">
           <p className={hint}>
-            After 9 am IST, send one digest per channel when payments are due.
-            Email includes item details. WhatsApp includes the date, count and
-            total. Clear a recipient to stop that channel.
+            <T text="After 9 am IST, send one digest per channel when payments are due. Email includes item details. WhatsApp includes the date, count and total. Clear a recipient to stop that channel." />
           </p>
           <Action projectId={projectId} kind="reminders" label="Save reminders">
             <Field
@@ -194,7 +199,7 @@ export async function Notifications({
                   href={"/api/automation/reports?id=" + f.id}
                   download={filename(f.periodStart, f.periodEnd, f.format)}
                 >
-                  Download {f.format.toUpperCase()}
+                  <T text="Download" /> {f.format.toUpperCase()}
                 </a>,
               ],
             }))}
@@ -208,8 +213,8 @@ export async function Notifications({
           }
         >
           <p className={hint}>
-            Includes overdue payments and scheduled entries through the next{" "}
-            {lead} days.
+            <T text="Includes overdue payments and scheduled entries through the next" />{" "}
+            {lead} <T text="days." />
           </p>
           <Ledger
             labels={["Due date", "Bill or EMI", "Balance"]}
@@ -223,9 +228,7 @@ export async function Notifications({
       )}
       <Panel title="Recent delivery attempts">
         <p className={hint}>
-          Accepted means the provider accepted the request. Check your provider
-          before retrying a failed or stalled attempt. Only current digests and
-          reports can be retried.
+          <T text="Accepted means the provider accepted the request. Check your provider before retrying a failed or stalled attempt. Only current digests and reports can be retried." />
         </p>
         <Ledger
           labels={[

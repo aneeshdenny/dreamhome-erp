@@ -51,6 +51,30 @@ Run `npm run backup` for a manual dump. With `npm start`, the scheduler checks a
 
 Test recovery on a separate empty database with `pg_restore --exit-on-error --no-owner -d dreamhome_restore /private/path/to/file.dump`. Verify balances, attachments and accounts before switching connections. Clear restored sessions with `DELETE FROM "Session"` on the restored database before bringing it online. The integration suite verifies backup creation, a full restore and access controls.
 
+## Mobile app and personal settings
+
+Use a production build (`npm run build` then `npm start`) to register the service worker. Sign in over HTTPS on a phone, or use localhost for development. Set `APP_ORIGIN` to the HTTPS address of the deployment. In **My profile**, choose a display name, avatar color, English or Malayalam, and a light, dark or system theme. Names and data stay as entered. Exports, outgoing reports and some validation messages use English.
+
+- Use the install button in **My profile** where supported, or the browser’s **Add to Home Screen** action. See the [MDN installation guide](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable).
+- Search pages and records using the search button, ⌘ K or Ctrl K. On the dashboard, select a month or category to inspect costs and open the matching expenses. Editors and admins can record an unpaid expense from any signed-in screen.
+- Open **Notifications** to review due bills and EMIs, budget warnings and late stages. Read status belongs to the signed-in account. Administrators also see report and delivery updates.
+
+### Offline access
+
+On a trusted device, open **My profile → Offline access** while online. Set a separate passphrase of at least 12 characters. This saves one encrypted project snapshot per browser profile with totals, 20 recent expenses, up to 10 bills with due dates, and stage progress. The service worker caches public app files only. Open the app offline and unlock the copy. It locks when you leave the page or after five minutes of inactivity.
+
+Editors and admins can save expense drafts while offline. Reconnect, sign in with the same account and project, review each draft and post it once. A retry with the same draft ID avoids duplicate bills. Refresh the snapshot online to pick up other changes.
+
+The saved copy survives sign-out, including unsent drafts. Erase it on the device before handing it to anyone else. A forgotten passphrase, clearing site storage or losing the device can make unsent drafts unrecoverable. Database backups only include posted records.
+
+### Web Push
+
+Run `npm run push:setup` once before starting a local server. It writes a VAPID key pair to the ignored `.env` file and preserves an existing pair. For deployment, keep `VAPID_PRIVATE_KEY` secret, retain the matching `VAPID_PUBLIC_KEY` across releases and set `VAPID_SUBJECT` to an operator contact URL or mailto address. Restart the app after configuration.
+
+Select **Enable push** in **My profile** and allow notifications on each supported device. The regular 15-minute automation check can send one reminder per device per day from 9 am India time when an account has unread items. The lock screen shows a generic prompt in the profile language. Open it to view the signed-in inbox. Disable push in the profile or sign out to remove the device registration. Set `DISABLE_WEB_PUSH=1` to suspend scheduled Web Push independently of email and WhatsApp.
+
+After building, run `CHECK_BROWSER=1 bash tests/finance.sh` with Chrome installed for the mobile layout, installability, profile, search, chart, expense and offline checks. The integration suite uses a disposable database, temporary push keys and simulated push delivery.
+
 ## Financial planning
 
 After backing up, install the locked dependencies with `npm ci`, then run `npx prisma migrate deploy`, `npx prisma generate` and `npm run build`. The planning migration adds new tables. It leaves existing financial figures and account roles unchanged.

@@ -1,5 +1,6 @@
 "use client";
-import {PaymentFields} from "@/components/payment-fields";
+import { T, useT } from "@/components/mobile/language";
+import { PaymentFields } from "@/components/payment-fields";
 
 import { FormEvent, useEffect, useState } from "react";
 import { Pencil } from "lucide-react";
@@ -41,19 +42,15 @@ export function EditExpensePaymentDialog({
   payment,
   onPaymentUpdated,
 }: EditExpensePaymentDialogProps) {
+  const t = useT();
+
   const [open, setOpen] = useState(false);
-  const [fundingSources, setFundingSources] = useState<
-    FundingSource[]
-  >([]);
+  const [fundingSources, setFundingSources] = useState<FundingSource[]>([]);
   const [fundingSourceId, setFundingSourceId] = useState(
-    payment.fundingSource.id
+    payment.fundingSource.id,
   );
-  const [amount, setAmount] = useState(
-    String(payment.amount)
-  );
-  const [paidAt, setPaidAt] = useState(
-    formatDateForInput(payment.paidAt)
-  );
+  const [amount, setAmount] = useState(String(payment.amount));
+  const [paidAt, setPaidAt] = useState(formatDateForInput(payment.paidAt));
   const [note, setNote] = useState(payment.note ?? "");
   const [isSaving, setIsSaving] = useState(false);
 
@@ -64,43 +61,35 @@ export function EditExpensePaymentDialog({
 
     async function loadFundingSources() {
       try {
-        const response = await fetch(
-          "/api/funding-sources"
-        );
+        const response = await fetch("/api/funding-sources");
 
         const result = await response.json();
 
         if (!response.ok) {
-          throw new Error(
-            result.message ??
-              "Failed to load funding sources"
-          );
+          throw new Error(result.message ?? "Failed to load funding sources");
         }
 
-        const sources: FundingSource[] =
-          result.data ?? [];
+        const sources: FundingSource[] = result.data ?? [];
 
         setFundingSources(
           sources.filter(
             (source) =>
-              (source.isActive && (source.type !== "HOME_LOAN" || source.loanId)) ||
-              source.id === payment.fundingSource.id
-          )
+              (source.isActive &&
+                (source.type !== "HOME_LOAN" || source.loanId)) ||
+              source.id === payment.fundingSource.id,
+          ),
         );
       } catch (error) {
         alert(
           error instanceof Error
             ? error.message
-            : "Failed to load funding sources"
+            : "Failed to load funding sources",
         );
       }
     }
 
     loadFundingSources();
-  }, [
-    open,
-    payment.fundingSource.id,
-  ]);
+  }, [open, payment.fundingSource.id]);
 
   function handleOpenChange(nextOpen: boolean) {
     if (nextOpen) {
@@ -112,9 +101,7 @@ export function EditExpensePaymentDialog({
     setOpen(nextOpen);
   }
 
-  async function handleSubmit(
-    event: FormEvent<HTMLFormElement>
-  ) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const paymentForm = new FormData(event.currentTarget);
@@ -125,50 +112,40 @@ export function EditExpensePaymentDialog({
       return;
     }
 
-    if (
-      !Number.isFinite(numericAmount) ||
-      numericAmount <= 0
-    ) {
-      alert(
-        "Payment amount must be greater than zero"
-      );
+    if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+      alert("Payment amount must be greater than zero");
       return;
     }
 
     try {
       setIsSaving(true);
 
-      const response = await fetch(
-        `/api/expense-payments/${payment.id}`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            fundingSourceId,
-            amount: numericAmount,method:paymentForm.get("method"),reference:paymentForm.get("reference"),
-            paidAt,
-            note,
-          }),
-        }
-      );
+      const response = await fetch(`/api/expense-payments/${payment.id}`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          fundingSourceId,
+          amount: numericAmount,
+          method: paymentForm.get("method"),
+          reference: paymentForm.get("reference"),
+          paidAt,
+          note,
+        }),
+      });
 
       const result = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          result.message ?? "Failed to update payment"
-        );
+        throw new Error(result.message ?? "Failed to update payment");
       }
 
       onPaymentUpdated(result.data);
       setOpen(false);
     } catch (error) {
       alert(
-        error instanceof Error
-          ? error.message
-          : "Failed to update payment"
+        error instanceof Error ? error.message : "Failed to update payment",
       );
     } finally {
       setIsSaving(false);
@@ -176,16 +153,13 @@ export function EditExpensePaymentDialog({
   }
 
   return (
-    <Dialog
-      open={open}
-      onOpenChange={handleOpenChange}
-    >
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button
           type="button"
           variant="ghost"
           size="icon"
-          aria-label="Edit payment"
+          aria-label={t("Edit payment")}
         >
           <Pencil className="h-4 w-4" />
         </Button>
@@ -194,18 +168,22 @@ export function EditExpensePaymentDialog({
       <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <form onSubmit={handleSubmit}>
           <DialogHeader>
-            <DialogTitle>Edit Payment</DialogTitle>
+            <DialogTitle>
+              <T text="Edit Payment" />
+            </DialogTitle>
 
             <DialogDescription>
-              Update the funding source, payment
-              amount, date, or notes.
+              <T text="Update the funding source, payment amount, date, or notes." />
             </DialogDescription>
-          </DialogHeader><div className="grid gap-3"><PaymentFields payment={payment}/></div>
+          </DialogHeader>
+          <div className="grid gap-3">
+            <PaymentFields payment={payment} />
+          </div>
 
           <div className="grid gap-4 py-4">
             <div className="grid gap-2">
               <Label htmlFor="edit-funding-source">
-                Funding Source
+                <T text="Funding Source" />
               </Label>
 
               <Select
@@ -213,15 +191,12 @@ export function EditExpensePaymentDialog({
                 onValueChange={setFundingSourceId}
               >
                 <SelectTrigger id="edit-funding-source">
-                  <SelectValue placeholder="Select a funding source" />
+                  <SelectValue placeholder={t("Select a funding source")} />
                 </SelectTrigger>
 
                 <SelectContent>
                   {fundingSources.map((source) => (
-                    <SelectItem
-                      key={source.id}
-                      value={source.id}
-                    >
+                    <SelectItem key={source.id} value={source.id}>
                       {source.name}
                     </SelectItem>
                   ))}
@@ -231,7 +206,7 @@ export function EditExpensePaymentDialog({
 
             <div className="grid gap-2">
               <Label htmlFor="edit-payment-amount">
-                Amount
+                <T text="Amount" />
               </Label>
 
               <Input
@@ -240,41 +215,35 @@ export function EditExpensePaymentDialog({
                 min="0.01"
                 step="0.01"
                 value={amount}
-                onChange={(event) =>
-                  setAmount(event.target.value)
-                }
+                onChange={(event) => setAmount(event.target.value)}
                 required
               />
             </div>
 
             <div className="grid gap-2">
               <Label htmlFor="edit-paid-at">
-                Paid Date
+                <T text="Paid Date" />
               </Label>
 
               <Input
                 id="edit-paid-at"
                 type="date"
                 value={paidAt}
-                onChange={(event) =>
-                  setPaidAt(event.target.value)
-                }
+                onChange={(event) => setPaidAt(event.target.value)}
                 required
               />
             </div>
 
             <div className="grid gap-2">
               <Label htmlFor="edit-payment-note">
-                Notes
+                <T text="Notes" />
               </Label>
 
               <Textarea
                 id="edit-payment-note"
                 value={note}
-                onChange={(event) =>
-                  setNote(event.target.value)
-                }
-                placeholder="Optional payment notes"
+                onChange={(event) => setNote(event.target.value)}
+                placeholder={t("Optional payment notes")}
               />
             </div>
           </div>
@@ -286,16 +255,11 @@ export function EditExpensePaymentDialog({
               onClick={() => setOpen(false)}
               disabled={isSaving}
             >
-              Cancel
+              <T text="Cancel" />
             </Button>
 
-            <Button
-              type="submit"
-              disabled={isSaving}
-            >
-              {isSaving
-                ? "Saving..."
-                : "Save Changes"}
+            <Button type="submit" disabled={isSaving}>
+              {isSaving ? <T text="Saving..." /> : <T text="Save Changes" />}
             </Button>
           </DialogFooter>
         </form>

@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import { CostPreview } from "./preview";
 import Link from "next/link";
 import { ArrowUpRight, SlidersHorizontal } from "lucide-react";
@@ -26,26 +27,35 @@ function PlanInputs({ budget, admin }: Props) {
     <div className="space-y-2">
       {saved && saved.slice(0, 7) < start && (
         <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
-          Last updated {saved}. Review your opening cash and remaining months
-          for {monthName(start)}.
+          <T text="Last updated" /> {saved}
+          <T text=". Review your opening cash and remaining months for" />{" "}
+          {monthName(start)}.
         </p>
       )}
       <details className="group rounded-xl border bg-white p-4 text-sm">
         <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-3 font-medium text-teal-900">
           <span className="flex items-center gap-2">
             <SlidersHorizontal size={17} />
-            {admin ? "Edit planning assumptions" : "Planning assumptions"}
+            {admin ? (
+              <T text="Edit planning assumptions" />
+            ) : (
+              <T text="Planning assumptions" />
+            )}
           </span>
           <span className="text-xs font-normal text-slate-600">
-            {plan.months} months · {saved ? "Saved " + saved : "Default values"}{" "}
+            {plan.months} <T text="months ·" />{" "}
+            {saved ? (
+              <>
+                <T text="Saved" /> {saved}
+              </>
+            ) : (
+              <T text="Default values" />
+            )}{" "}
             <span className="ml-1 inline-block group-open:rotate-180">▾</span>
           </span>
         </summary>
         <p className="my-4 text-slate-600">
-          Include this month in the time left. Enter either the cost of unbilled
-          work or the percentage of construction completed. Leave both blank to
-          use unfinished stage budgets or recent billing history. Contingency
-          applies only to future work.
+          <T text="Include this month in the time left. Enter either the cost of unbilled work or the percentage of construction completed. Leave both blank to use unfinished stage budgets or recent billing history. Contingency applies only to future work." />
         </p>
         {admin ? (
           <FinanceForm
@@ -117,17 +127,23 @@ function PlanInputs({ budget, admin }: Props) {
                 name="includeLoanFunds"
                 defaultChecked={plan.includeLoanFunds}
               />{" "}
-              Add unused disbursements from linked, active loan sources to
-              opening cash. Exclude these from cash on hand.
+              <T text="Add unused disbursements from linked, active loan sources to opening cash. Exclude these from cash on hand." />
             </label>
           </FinanceForm>
         ) : (
           <p>
-            Remaining estimate {value(plan.remaining)} · Completion{" "}
-            {plan.progress ? plan.progress.toString() + "%" : "—"} · Reserve{" "}
-            {plan.contingency.toString()}% · Cash {money(plan.openingCash)} ·
-            Monthly inflow {money(plan.monthlyInflow)} · Loan funds{" "}
-            {plan.includeLoanFunds ? "included" : "excluded"}
+            <T text="Remaining estimate" /> {value(plan.remaining)}{" "}
+            <T text="· Completion" />{" "}
+            {plan.progress ? plan.progress.toString() + "%" : "—"}{" "}
+            <T text="· Reserve" /> {plan.contingency.toString()}
+            <T text="% · Cash" /> {money(plan.openingCash)}{" "}
+            <T text="· Monthly inflow" /> {money(plan.monthlyInflow)}{" "}
+            <T text="· Loan funds" />{" "}
+            {plan.includeLoanFunds ? (
+              <T text="included" />
+            ) : (
+              <T text="excluded" />
+            )}
           </p>
         )}
       </details>
@@ -140,7 +156,9 @@ function Headline({ values }: { values: [string, string][] }) {
     <dl className="budget-panel grid gap-5 rounded-2xl p-6 text-white sm:grid-cols-3">
       {values.map(([label, n]) => (
         <div className="min-w-0" key={label}>
-          <dt className="mb-2 text-sm text-teal-100">{label}</dt>
+          <dt className="mb-2 text-sm text-teal-100">
+            <T text={label} />
+          </dt>
           <dd className="break-words text-2xl font-semibold">{n}</dd>
         </div>
       ))}
@@ -163,19 +181,29 @@ function ComparisonList({
     <Panel title={title}>
       {title !== "Project" && (
         <p className="text-sm text-slate-600">
-          {money(allocated)} allocated
-          {gap
-            ? " · " +
-              money(gap.abs()) +
-              (gap.lt(0) ? " above project budget" : " unallocated")
-            : ""}
+          {money(allocated)} <T text="allocated" />
+          {gap ? (
+            <>
+              {" "}
+              · {money(gap.abs())}{" "}
+              <T text={gap.lt(0) ? "above project budget" : "unallocated"} />
+            </>
+          ) : (
+            ""
+          )}
         </p>
       )}
-      {rows.length === 0 && <p>No entries yet.</p>}
+      {rows.length === 0 && (
+        <p>
+          <T text="No entries yet." />
+        </p>
+      )}
       {rows.map((row) => (
         <div key={row.id ?? "unassigned"} className="space-y-2 border-t pt-3">
           <div className="flex flex-wrap justify-between gap-2">
-            <span className="font-medium">{row.name}</span>
+            <span className="font-medium">
+              {row.id ? row.name : <T text={row.name} />}
+            </span>
             <span>
               {money(row.actual)}{" "}
               <span className="text-slate-500">/ {value(row.budget)}</span>
@@ -198,11 +226,22 @@ function ComparisonList({
             />
           </div>
           <p className="text-xs text-slate-600">
-            {row.used !== null ? row.used + "% used · " : ""}
-            {row.variance
-              ? money(row.variance.abs()) +
-                (row.variance.lt(0) ? " over" : " left")
-              : "No budget set"}
+            {row.used !== null ? (
+              <>
+                {row.used}
+                <T text="% used" /> ·{" "}
+              </>
+            ) : (
+              ""
+            )}
+            {row.variance ? (
+              <>
+                {money(row.variance.abs())}{" "}
+                <T text={row.variance.lt(0) ? "over" : "left"} />
+              </>
+            ) : (
+              <T text="No budget set" />
+            )}
           </p>
         </div>
       ))}
@@ -244,10 +283,12 @@ export function BudgetView({ budget, admin }: Props) {
       <PlanInputs budget={budget} admin={admin} />
       <Panel title="Cost forecast">
         <p className="text-slate-600">
-          {e.method}{" "}
-          {e.final === null
-            ? "The totals above show recorded bills only."
-            : "Construction costs exclude loan repayments."}
+          <T text={e.method} />{" "}
+          {e.final === null ? (
+            <T text="The totals above show recorded bills only." />
+          ) : (
+            <T text="Construction costs exclude loan repayments." />
+          )}
         </p>
         {e.final !== null && (
           <dl className="grid grid-cols-2 gap-4 border-y py-4 lg:grid-cols-4">
@@ -258,7 +299,9 @@ export function BudgetView({ budget, admin }: Props) {
               Contingency: e.reserve,
             }).map(([label, n]) => (
               <div key={label}>
-                <dt className="text-xs text-slate-600">{label}</dt>
+                <dt className="text-xs text-slate-600">
+                  <T text={label} />
+                </dt>
                 <dd className="mt-1 text-lg font-semibold">{value(n)}</dd>
               </div>
             ))}
@@ -274,14 +317,15 @@ export function BudgetView({ budget, admin }: Props) {
           className="inline-flex items-center gap-1 font-medium text-teal-800"
           href="/planning?view=cash"
         >
-          View monthly funding needs <ArrowUpRight size={16} />
+          <T text="View monthly funding needs" /> <ArrowUpRight size={16} />
         </Link>
       </Panel>
       <div>
-        <h2 className="text-xl font-semibold">Budget vs actual</h2>
+        <h2 className="text-xl font-semibold">
+          <T text="Budget vs actual" />
+        </h2>
         <p className="mt-1 text-sm text-slate-600">
-          All active bills, including unpaid balances. Categories and stages
-          group the same expenses. Alerts appear at 75%, 90% and 100%.
+          <T text="All active bills, including unpaid balances. Categories and stages group the same expenses. Alerts appear at 75%, 90% and 100%." />
         </p>
       </div>
       <ComparisonList title="Project" rows={[overall]} total={null} />
@@ -298,16 +342,15 @@ export function BudgetView({ budget, admin }: Props) {
                 href="/settings"
                 className="block text-sm text-teal-800 underline"
               >
-                Manage project budget and categories
+                <T text="Manage project budget and categories" />
               </Link>
               {!!editable.length && (
                 <details className="rounded-xl border bg-white p-4">
                   <summary className="cursor-pointer font-medium text-teal-800">
-                    Edit category budgets
+                    <T text="Edit category budgets" />
                   </summary>
                   <p className="my-3 text-sm">
-                    Enter rupees. Blank removes a limit. Zero flags any
-                    spending.
+                    <T text="Enter rupees. Blank removes a limit. Zero flags any spending." />
                   </p>
                   <FinanceForm
                     key={editable.map((c) => c.id + ":" + c.budget).join(",")}
@@ -343,7 +386,7 @@ export function BudgetView({ budget, admin }: Props) {
             className="text-sm text-teal-800 underline"
             href="/construction"
           >
-            View stages and budgets
+            <T text="View stages and budgets" />
           </Link>
         </div>
       </div>
@@ -373,23 +416,20 @@ export function CashView({ budget, admin, flow: f }: Props & { flow: Flow }) {
         <div className="space-y-1 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
           {!budget.estimate.work && (
             <p>
-              Partial forecast. New construction work is excluded until an
-              estimate is available.
+              <T text="Partial forecast. New construction work is excluded until an estimate is available." />
             </p>
           )}
           {f.notes.map((note, i) => (
             <p key={i}>{note}</p>
           ))}
           <Link className="underline" href="/loans">
-            Review loans and EMI terms
+            <T text="Review loans and EMI terms" />
           </Link>
         </div>
       )}
       <Panel title="Cash flow forecast">
         <p>
-          Closing cash after inflows, outstanding bills, projected work and loan
-          instalments. Negative months carry forward. The funding gap is the
-          largest month-end shortfall.
+          <T text="Closing cash after inflows, outstanding bills, projected work and loan instalments. Negative months carry forward. The funding gap is the largest month-end shortfall." />
         </p>
         <div
           className="flex h-40 gap-2 overflow-x-auto rounded-lg bg-slate-50 px-3 pt-3"
@@ -453,18 +493,21 @@ export function CashView({ budget, admin, flow: f }: Props & { flow: Flow }) {
       </Panel>
       <Panel title="What’s included">
         <p>
-          Starting this month in IST, each month receives the full expected
-          inflow. Future work and contingency are spread evenly. Enter only cash
-          and income still available from today.
+          <T text="Starting this month in IST, each month receives the full expected inflow. Future work and contingency are spread evenly. Enter only cash and income still available from today." />
         </p>
         <p>
-          {money(f.immediate)} from earlier months or undated bills is included
-          this month. {money(f.later)} in bills falls beyond this period.
+          {money(f.immediate)}{" "}
+          <T text="from earlier months or undated bills is included this month." />{" "}
+          {money(f.later)} <T text="in bills falls beyond this period." />
         </p>
         <p>
-          {money(f.funds)} of unused funds from active linked loans{" "}
-          {budget.plan.includeLoanFunds ? "is included" : "is excluded"}. Saved
-          EMIs are reduced by repayments already posted for each month.
+          {money(f.funds)} <T text="of unused funds from active linked loans" />{" "}
+          {budget.plan.includeLoanFunds ? (
+            <T text="is included" />
+          ) : (
+            <T text="is excluded" />
+          )}
+          <T text=". Saved EMIs are reduced by repayments already posted for each month." />
         </p>
       </Panel>
     </>

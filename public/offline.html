@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#075e58" />
+    <link rel="icon" href="/dream-192.png" />
+    <link rel="stylesheet" href="/offline.css" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <title>DreamHome ERP · Offline</title>
+    <script defer src="/offline.js"></script>
+  </head>
+  <body>
+    <main>
+      <header>
+        <img width="36" height="36" src="/dream-192.png" alt="" /><strong
+          >DreamHome ERP</strong
+        ><button id="language">മലയാളം</button>
+      </header>
+      <div class="line">
+        <h1 data-key="offline"></h1>
+        <a href="/" data-key="return"></a>
+      </div>
+      <p id="message" role="status" aria-live="polite"></p>
+      <section id="locked">
+        <h2 id="heading"></h2>
+        <p data-key="help"></p>
+        <form id="unlock">
+          <label
+            ><span data-key="pass"></span
+            ><input
+              id="pass"
+              type="password"
+              required
+              minlength="12"
+              maxlength="160"
+              autocomplete="off"
+          /></label>
+          <label id="confirmLabel"
+            ><span data-key="confirm"></span
+            ><input id="confirm" type="password" autocomplete="off"
+          /></label>
+          <button id="submit"></button>
+        </form>
+        <p data-key="warning"></p>
+      </section>
+      <div id="open" hidden>
+        <div class="line">
+          <strong id="project"></strong
+          ><button id="lock" data-key="lock"></button>
+        </div>
+        <p id="updated"></p>
+        <button id="refresh" data-key="refresh"></button>
+        <section><div id="stats"></div></section>
+        <section id="editor">
+          <h2 data-key="new"></h2>
+          <form id="draft" autocomplete="off">
+            <label
+              ><span data-key="title"></span
+              ><input id="title" required maxlength="120"
+            /></label>
+            <label
+              ><span data-key="amount"></span
+              ><input
+                id="amount"
+                required
+                type="number"
+                inputmode="decimal"
+                min="0.01"
+                max="9999999999999.99"
+                step="0.01"
+            /></label>
+            <label
+              ><span data-key="note"></span><input id="note" maxlength="500"
+            /></label>
+            <button data-key="save"></button>
+          </form>
+        </section>
+        <section>
+          <h2 data-key="drafts"></h2>
+          <p data-key="review"></p>
+          <div id="drafts"></div>
+        </section>
+        <section>
+          <h2 data-key="due"></h2>
+          <div id="due"></div>
+        </section>
+        <section>
+          <h2 data-key="recent"></h2>
+          <div id="recent"></div>
+        </section>
+        <section>
+          <h2 data-key="progress"></h2>
+          <div id="stages"></div>
+        </section>
+      </div>
+      <button id="erase" data-key="remove"></button>
+    </main>
+  </body>
+</html>

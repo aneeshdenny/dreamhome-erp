@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import Link from "next/link";
 import {
   ChartGantt,
@@ -43,7 +44,11 @@ export default async function Construction({
         title="Construction"
         intro="Set up the project before recording site work."
       >
-        {role === "ADMIN" && <Link href="/settings">Open Settings</Link>}
+        {role === "ADMIN" && (
+          <Link href="/settings">
+            <T text="Open Settings" />
+          </Link>
+        )}
       </FinancePage>
     );
   const projectId = project.id;
@@ -77,7 +82,7 @@ export default async function Construction({
             href={"/construction?view=" + key}
           >
             <Icon size={16} />
-            {name}
+            <T text={name} />
           </Link>
         ))}
       </nav>

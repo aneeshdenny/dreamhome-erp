@@ -32,6 +32,7 @@ export const POST = protect("ADMIN", async (request: Request) => {
     data: { role, active, passwordHash },
   });
   await prisma.session.deleteMany({ where: { userId: id } });
+  await prisma.pushDevice.deleteMany({ where: { userId: id } });
   return Response.json({
     audit: [
       email,

@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import { prisma } from "@/lib/prisma";
 import type { Worker } from "@prisma/client";
 import { Field, Panel, Ledger } from "@/components/finance";
@@ -197,9 +198,7 @@ export async function Labour({ site }: { site: Site }) {
       )}
       <Panel title="Worker balances">
         <p>
-          Each shift uses the daily rate at entry. A half day earns half that
-          rate plus any overtime pay. Payments here track wages already paid.
-          Record the construction expense separately.
+          <T text="Each shift uses the daily rate at entry. A half day earns half that rate plus any overtime pay. Payments here track wages already paid. Record the construction expense separately." />
         </p>
         <Ledger
           labels={["Worker", "Status", "Daily rate", "Earned", "Paid", "Due"]}

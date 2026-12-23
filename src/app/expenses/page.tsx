@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import { ExpenseFilters } from "@/components/expenses/expense-filters";
 import { requirePage } from "@/lib/auth";
 import { dateBounds, periodOf } from "@/services/finance/report";
@@ -42,7 +43,9 @@ export default async function ExpensesPage({
   if (!period)
     return (
       <FinancePage title="Expenses" intro="Choose a valid range of dates.">
-        <Link href="/expenses">Reset dates</Link>
+        <Link href="/expenses">
+          <T text="Reset dates" />
+        </Link>
       </FinancePage>
     );
   const bounds = dateBounds(period);
@@ -129,16 +132,22 @@ export default async function ExpensesPage({
     items: Record<string, string>,
   ) => (
     <label className="grid min-w-0 gap-1 text-xs font-medium">
-      {label}
+      <T text={label} />
       <select
         name={name}
         className={input}
         defaultValue={query.get(name) ?? ""}
       >
-        <option value="">{name === "sort" ? "Newest first" : "All"}</option>
+        <option value="">
+          {name === "sort" ? <T text="Newest first" /> : <T text="All" />}
+        </option>
         {Object.entries(items).map(([key, value]) => (
           <option key={key} value={key}>
-            {value}
+            {["category", "vendor", "stage"].includes(name) ? (
+              value
+            ) : (
+              <T text={value} />
+            )}
           </option>
         ))}
       </select>
@@ -158,9 +167,15 @@ export default async function ExpensesPage({
             href="/construction?view=directory"
             className="text-sm text-teal-800 underline"
           >
-            Manage vendors, contractors and stages
+            <T text="Manage vendors, contractors and stages" />
           </Link>
-          <Link data-write className="text-sm font-medium text-teal-800 underline" href="/automation">Scan receipt</Link>
+          <Link
+            data-write
+            className="text-sm font-medium text-teal-800 underline"
+            href="/automation"
+          >
+            <T text="Scan receipt" />
+          </Link>
           <div className="contents" data-write>
             <AddExpenseDialog />
           </div>
@@ -178,7 +193,7 @@ export default async function ExpensesPage({
               action="/expenses"
             >
               <label className="grid gap-1 text-xs font-medium sm:col-span-2">
-                Search
+                <T text="Search" />
                 <input
                   type="search"
                   name="q"
@@ -202,7 +217,7 @@ export default async function ExpensesPage({
                 no: "Missing",
               })}
               <label className="grid gap-1 text-xs font-medium">
-                Recorded from (IST)
+                <T text="Recorded from (IST)" />
                 <input
                   type="date"
                   name="from"
@@ -211,7 +226,7 @@ export default async function ExpensesPage({
                 />
               </label>
               <label className="grid gap-1 text-xs font-medium">
-                Through (IST)
+                <T text="Through (IST)" />
                 <input
                   type="date"
                   name="to"
@@ -228,10 +243,10 @@ export default async function ExpensesPage({
               })}
               <div className="flex items-end gap-4">
                 <button className="rounded-md bg-teal-800 px-4 py-2 text-sm text-white">
-                  Apply filters
+                  <T text="Apply filters" />
                 </button>
                 <Link className="py-2 text-sm underline" href="/expenses">
-                  Reset
+                  <T text="Reset" />
                 </Link>
               </div>
             </form>
@@ -239,7 +254,9 @@ export default async function ExpensesPage({
           {expenses.length ? (
             <ExpensesTable expenses={plain(expenses)} />
           ) : (
-            <p>No matching expenses.</p>
+            <p>
+              <T text="No matching expenses." />
+            </p>
           )}
           <nav
             className="flex justify-end gap-4 text-sm"
@@ -247,13 +264,13 @@ export default async function ExpensesPage({
           >
             {page > 1 && (
               <Link href={href(page - 1)} className="underline">
-                Previous
+                <T text="Previous" />
               </Link>
             )}
-            Page {page} of {pages}
+            <T text="Page" /> {page} <T text="of" /> {pages}
             {page < pages && (
               <Link href={href(page + 1)} className="underline">
-                Next
+                <T text="Next" />
               </Link>
             )}
           </nav>

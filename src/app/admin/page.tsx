@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import { AccessForm } from "@/components/access";
 import { requirePage } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
@@ -38,13 +39,15 @@ export default async function Admin({
   ]);
   return (
     <main className="mx-auto w-full max-w-6xl space-y-5 p-6 [&_h2]:text-xl [&_h2]:font-semibold">
-      <h1 className="text-3xl font-bold">Administration</h1>
+      <h1 className="text-3xl font-bold">
+        <T text="Administration" />
+      </h1>
       <section className="account-panel space-y-4">
-        <h2>Accounts</h2>
+        <h2>
+          <T text="Accounts" />
+        </h2>
         <p>
-          Viewers can read and export. Editors can also create and update
-          records. Admins manage settings, users and archives. Saving an account
-          signs it out on all devices.
+          <T text="Viewers can read and export. Editors can also create and update records. Admins manage settings, users and archives. Saving an account signs it out on all devices." />
         </p>
         {[null, ...users].map((u) => (
           <AccessForm
@@ -63,9 +66,15 @@ export default async function Admin({
               placeholder="Email"
             />
             <select name="role" aria-label="Role" defaultValue={u?.role}>
-              <option>VIEWER</option>
-              <option>EDITOR</option>
-              <option>ADMIN</option>
+              <option value="VIEWER">
+                <T text="VIEWER" />
+              </option>
+              <option value="EDITOR">
+                <T text="EDITOR" />
+              </option>
+              <option value="ADMIN">
+                <T text="ADMIN" />
+              </option>
             </select>
             {u && (
               <select
@@ -73,8 +82,12 @@ export default async function Admin({
                 aria-label="Status"
                 defaultValue={u.active ? "enabled" : "disabled"}
               >
-                <option>enabled</option>
-                <option>disabled</option>
+                <option value="enabled">
+                  <T text="enabled" />
+                </option>
+                <option value="disabled">
+                  <T text="disabled" />
+                </option>
               </select>
             )}
             <input
@@ -92,13 +105,16 @@ export default async function Admin({
         ))}
       </section>
       <section className="account-panel space-y-4">
-        <h2>Archive</h2>
+        <h2>
+          <T text="Archive" />
+        </h2>
         {!expenses.length && !payments.length && !receipts.length && (
-          <p>No archived records.</p>
+          <p>
+            <T text="No archived records." />
+          </p>
         )}
         <p>
-          Restore the expense first to see any separately archived payments and
-          receipts.
+          <T text="Restore the expense first to see any separately archived payments and receipts." />
         </p>
         {[
           ...expenses.map((e) => ["expense", e.id, e.title]),
@@ -121,15 +137,25 @@ export default async function Admin({
         ))}
       </section>
       <section className="account-panel space-y-4">
-        <h2>Audit history</h2>
+        <h2>
+          <T text="Audit history" />
+        </h2>
         <div className="overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead>
               <tr>
-                <th>Time (UTC)</th>
-                <th>Account</th>
-                <th>Action</th>
-                <th>Record</th>
+                <th>
+                  <T text="Time (UTC)" />
+                </th>
+                <th>
+                  <T text="Account" />
+                </th>
+                <th>
+                  <T text="Action" />
+                </th>
+                <th>
+                  <T text="Record" />
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -147,9 +173,15 @@ export default async function Admin({
           </table>
         </div>
         <nav className="flex gap-5 underline">
-          {page > 1 && <Link href={"/admin?page=" + (page - 1)}>Newer</Link>}
+          {page > 1 && (
+            <Link href={"/admin?page=" + (page - 1)}>
+              <T text="Newer" />
+            </Link>
+          )}
           {events.length > 50 && (
-            <Link href={"/admin?page=" + (page + 1)}>Older</Link>
+            <Link href={"/admin?page=" + (page + 1)}>
+              <T text="Older" />
+            </Link>
           )}
         </nav>
       </section>

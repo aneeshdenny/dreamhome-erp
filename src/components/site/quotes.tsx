@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import Link from "next/link";
 import type { Quotation } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
@@ -107,16 +108,20 @@ export async function Quotes({ site }: { site: Site }) {
     <>
       <Panel title="Contractor quotations">
         <p>
-          Use the same stage and scope of work to compare offers. The lowest
-          valid price is highlighted. Check taxes, quantities and terms before
-          awarding. Awards do not create expenses.
+          <T text="Use the same stage and scope of work to compare offers. The lowest valid price is highlighted. Check taxes, quantities and terms before awarding. Awards do not create expenses." />
         </p>
         <div className="flex flex-wrap gap-4 font-medium text-teal-800 underline">
-          <Link href="/construction?view=directory">Manage contractors</Link>
-          <Link href="/construction">Manage stages</Link>
+          <Link href="/construction?view=directory">
+            <T text="Manage contractors" />
+          </Link>
+          <Link href="/construction">
+            <T text="Manage stages" />
+          </Link>
         </div>
         {!contractors.length || !site.stages.length ? (
-          <p>Add a contractor and a stage to start comparing offers.</p>
+          <p>
+            <T text="Add a contractor and a stage to start comparing offers." />
+          </p>
         ) : (
           site.canEdit && (
             <Expand title="Add a quotation" open={!groups.size}>
@@ -131,7 +136,7 @@ export async function Quotes({ site }: { site: Site }) {
         return (
           <Panel key={key} title={rows[0].stage.name + " · " + rows[0].scope}>
             <p>
-              {rows.length} offers ·{" "}
+              {rows.length} <T text="offers ·" />{" "}
               {winner
                 ? "Awarded to " + winner.vendor.name
                 : lowest
@@ -152,19 +157,22 @@ export async function Quotes({ site }: { site: Site }) {
                   </h3>
                   <p className="text-xl font-semibold">{money(q.amount)}</p>
                   <p className="text-sm font-medium text-teal-800">
-                    {expired(q)
-                      ? "Expired"
-                      : lowest?.amount.eq(q.amount)
-                        ? "Lowest valid price"
-                        : lowest &&
-                          money(q.amount.minus(lowest.amount)) +
-                            " above lowest"}
+                    {expired(q) ? (
+                      <T text="Expired" />
+                    ) : lowest?.amount.eq(q.amount) ? (
+                      "Lowest valid price"
+                    ) : (
+                      lowest &&
+                      money(q.amount.minus(lowest.amount)) + " above lowest"
+                    )}
                   </p>
                   <p className="text-xs text-slate-600">
                     {iso(q.date)} ·{" "}
-                    {q.validUntil
-                      ? "Valid through " + iso(q.validUntil)
-                      : "No expiry date"}
+                    {q.validUntil ? (
+                      "Valid through " + iso(q.validUntil)
+                    ) : (
+                      <T text="No expiry date" />
+                    )}
                   </p>
                   {q.terms && (
                     <p className="whitespace-pre-wrap break-words">{q.terms}</p>

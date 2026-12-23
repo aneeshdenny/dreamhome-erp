@@ -43,12 +43,12 @@ export function dateBounds(period: Period) {
   const end = to
     ? new Date(new Date(to + "T00:00:00+05:30").getTime() + 86400000)
     : undefined;
-  return {start,end};
+  return { start, end };
 }
 
-export async function getReport(period:Period){
-  const {from,to}=period;
-  const {start,end}=dateBounds(period);
+export async function getReport(period: Period) {
+  const { from, to } = period;
+  const { start, end } = dateBounds(period);
   const within = (date: Date) =>
     (!start || date >= start) && (!end || date < end);
   const { project, all, expenses, ledger, loans, sources } =
@@ -57,9 +57,12 @@ export async function getReport(period:Period){
         const [project, all, expenses, ledger, loans, sources] =
           await Promise.all([
             tx.project.aggregate({ _sum: { budget: true } }),
-            tx.expense.aggregate({where:{deletedAt:null}, _sum: { amount: true } }),
+            tx.expense.aggregate({
+              where: { deletedAt: null },
+              _sum: { amount: true },
+            }),
             tx.expense.findMany({
-              where: {deletedAt:null, createdAt: { gte: start, lt: end } },
+              where: { deletedAt: null, createdAt: { gte: start, lt: end } },
               include: { category: true },
               orderBy: [{ createdAt: "desc" }, { id: "asc" }],
             }),
@@ -68,7 +71,11 @@ export async function getReport(period:Period){
             tx.fundingSource.findMany({
               include: {
                 payments: {
-                  where: {deletedAt:null,expense:{deletedAt:null}, paidAt: { gte: start, lt: end } },
+                  where: {
+                    deletedAt: null,
+                    expense: { deletedAt: null },
+                    paidAt: { gte: start, lt: end },
+                  },
                   select: { amount: true },
                 },
               },
@@ -88,10 +95,15 @@ export async function getReport(period:Period){
     { id: string; name: string; amount: Money; paid: Money }
   >();
   const months = new Map<string, Money>();
+  const paidByMonth = new Map<string, Money>();
   const items = expenses.map((e) => {
     const date = day(e.createdAt);
     const month = date.slice(0, 7);
     months.set(month, (months.get(month) ?? new D(0)).plus(e.amount));
+    paidByMonth.set(
+      month,
+      (paidByMonth.get(month) ?? new D(0)).plus(e.paidAmount),
+    );
     const id = e.categoryId ?? "none";
     const group = categories.get(id) ?? {
       id,
@@ -107,6 +119,7 @@ export async function getReport(period:Period){
       date,
       name: e.title,
       category: group.name,
+      categoryId: e.categoryId,
       amount: e.amount,
       paid: e.paidAmount,
       due: e.amount.minus(e.paidAmount),
@@ -160,6 +173,7 @@ export async function getReport(period:Period){
     monthly: Array.from(months, ([name, amount]) => ({
       name,
       amount,
+      paid: paidByMonth.get(name) ?? new D(0),
     })).reverse(),
     categories: [...categories.values()].sort((a, b) => b.amount.cmp(a.amount)),
     contributors: [...people.values()].sort((a, b) => b.amount.cmp(a.amount)),

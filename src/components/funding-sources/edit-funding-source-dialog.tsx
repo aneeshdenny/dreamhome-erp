@@ -1,4 +1,5 @@
 "use client";
+import { T, useT } from "@/components/mobile/language";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -42,39 +43,36 @@ export function EditFundingSourceDialog({
   fundingSource,
   onUpdated,
 }: EditFundingSourceDialogProps) {
+  const t = useT();
+
   const router = useRouter();
 
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(fundingSource.name);
   const [type, setType] = useState(fundingSource.type);
 
-  async function handleSubmit(
-    e: React.FormEvent<HTMLFormElement>
-  ) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    const response = await fetch(
-      `/api/funding-sources/${fundingSource.id}`,
-      {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name,
-          type,
-        }),
-      }
-    );
+    const response = await fetch(`/api/funding-sources/${fundingSource.id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        name,
+        type,
+      }),
+    });
 
     if (!response.ok) {
-      alert((await response.json()).message || "Failed to update funding source");
+      alert(
+        (await response.json()).message || "Failed to update funding source",
+      );
       return;
     }
 
     const result = await response.json();
-
-
 
     if (onUpdated) {
       onUpdated(result.data);
@@ -88,65 +86,58 @@ export function EditFundingSourceDialog({
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button variant="outline">
-          Edit
+          <T text="Edit" />
         </Button>
       </DialogTrigger>
 
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            Edit Funding Source
+            <T text="Edit Funding Source" />
           </DialogTitle>
 
           <DialogDescription>
-            Update funding source details.
+            <T text="Update funding source details." />
           </DialogDescription>
         </DialogHeader>
 
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-4"
-        >
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label>Name</Label>
+            <Label>
+              <T text="Name" />
+            </Label>
 
             <Input
               value={name}
-              onChange={(e) =>
-                setName(e.target.value)
-              }
+              onChange={(e) => setName(e.target.value)}
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label>Type</Label>
+            <Label>
+              <T text="Type" />
+            </Label>
 
-            <Select
-              value={type}
-              onValueChange={setType}
-            >
+            <Select value={type} onValueChange={setType}>
               <SelectTrigger>
-                <SelectValue placeholder="Select type" />
+                <SelectValue placeholder={t("Select type")} />
               </SelectTrigger>
 
               <SelectContent>
                 <SelectItem value="HOME_LOAN">
-                  Home Loan
+                  <T text="Home Loan" />
                 </SelectItem>
 
                 <SelectItem value="CONTRIBUTOR">
-                  Contributor
+                  <T text="Contributor" />
                 </SelectItem>
               </SelectContent>
             </Select>
           </div>
 
-          <Button
-            type="submit"
-            className="w-full"
-          >
-            Save Changes
+          <Button type="submit" className="w-full">
+            <T text="Save Changes" />
           </Button>
         </form>
       </DialogContent>

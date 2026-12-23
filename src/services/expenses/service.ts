@@ -1,4 +1,4 @@
-import {categoryFor} from "@/services/automation/categories"
+import { categoryFor } from "@/services/automation/categories";
 import { prisma } from "@/lib/prisma";
 import { InvalidEntry, D } from "@/services/finance/money";
 import { assignments, expenseRelations, type TrackingInput } from "./tracking";
@@ -13,13 +13,17 @@ export type CreateExpenseInput = TrackingInput & {
 export type UpdateExpenseInput = CreateExpenseInput;
 
 export function getExpenses() {
-  return prisma.expense.findMany({where:{deletedAt:null},
+  return prisma.expense.findMany({
+    where: { deletedAt: null },
     orderBy: { createdAt: "desc" },
     include: expenseRelations,
   });
 }
 
-export async function createExpense({autoCategory=true,...input}: CreateExpenseInput & {autoCategory?:boolean}) {
+export async function createExpense({
+  autoCategory = true,
+  ...input
+}: CreateExpenseInput & { autoCategory?: boolean; quickKey?: string }) {
   const project = await currentProject();
   if (!project) throw new InvalidEntry("Create a project in Settings first.");
   return prisma.expense.create({
@@ -30,18 +34,27 @@ export async function createExpense({autoCategory=true,...input}: CreateExpenseI
       paidAmount: 0,
       dueAmount: input.amount,
       projectId: project.id,
-      categoryId: input.categoryId || (autoCategory?await categoryFor(project.id,input.title+" "+(input.note??"")):null),
+      categoryId:
+        input.categoryId ||
+        (autoCategory
+          ? await categoryFor(
+              project.id,
+              input.title + " " + (input.note ?? ""),
+            )
+          : null),
     },
     include: expenseRelations,
   });
 }
 
 export async function updateExpense(id: string, input: UpdateExpenseInput) {
-  const expense = await prisma.expense.findUniqueOrThrow({ where: { deletedAt:null,id } });
+  const expense = await prisma.expense.findUniqueOrThrow({
+    where: { deletedAt: null, id },
+  });
   if (expense.paidAmount.gt(input.amount))
     throw new InvalidEntry("Amount cannot be below payments.");
   return prisma.expense.update({
-    where: { deletedAt:null,id, paidAmount: expense.paidAmount },
+    where: { deletedAt: null, id, paidAmount: expense.paidAmount },
     data: {
       ...input,
       ...(await assignments(input, expense.projectId)),
@@ -53,9 +66,18 @@ export async function updateExpense(id: string, input: UpdateExpenseInput) {
   });
 }
 
-export async function deleteExpense(id:string){
- await prisma.$queryRaw`SELECT id FROM "Expense" WHERE id = ${id} FOR UPDATE`
- if(await prisma.bankLine.count({where:{expensePayment:{expenseId:id}}}))
-   throw new InvalidEntry("Unmatch the expense payments in Bank reconciliation first.")
- return prisma.expense.update({where:{id,deletedAt:null},data:{deletedAt:new Date()}})
+export async function deleteExpense(id: string) {
+  await prisma.$queryRaw`SELECT id FROM "Expense" WHERE id = ${id} FOR UPDATE`;
+  if (
+    await prisma.bankLine.count({
+      where: { expensePayment: { expenseId: id } },
+    })
+  )
+    throw new InvalidEntry(
+      "Unmatch the expense payments in Bank reconciliation first.",
+    );
+  return prisma.expense.update({
+    where: { id, deletedAt: null },
+    data: { deletedAt: new Date() },
+  });
 }

@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import { Ledger, Panel } from "@/components/finance";
 import { Select } from "@/components/site/controls";
 import { prisma } from "@/lib/prisma";
@@ -49,10 +50,7 @@ export async function Bank({
     <>
       <Panel title="Import bank debits">
         <p className={hint}>
-          Choose a UTF-8 CSV up to 1 MiB and 1,000 rows. Reuse the same account
-          label to skip repeat imports. Include date (YYYY-MM-DD or DD/MM/YYYY),
-          description, optional reference and either debit (positive) or amount
-          (negative for withdrawals).
+          <T text="Choose a UTF-8 CSV up to 1 MiB and 1,000 rows. Reuse the same account label to skip repeat imports. Include date (YYYY-MM-DD or DD/MM/YYYY), description, optional reference and either debit (positive) or amount (negative for withdrawals)." />
         </p>
         <BankImport projectId={projectId} />
       </Panel>
@@ -68,15 +66,13 @@ export async function Bank({
               className={key === tab ? "text-sm font-semibold" : link}
               href={url + key}
             >
-              {name}
+              <T text={name} />
               {tab === key ? " (" + count + ")" : ""}
             </Link>
           ))}
         </div>
         <p className={hint}>
-          Suggestions require the same amount within seven days. Matching
-          references appear first. Confirm a payment to link it without changing
-          ledger balances.
+          <T text="Suggestions require the same amount within seven days. Matching references appear first. Confirm a payment to link it without changing ledger balances." />
         </p>
         <Ledger
           labels={["Date / account", "Statement", "Debit", "Payment or action"]}
@@ -123,7 +119,7 @@ export async function Bank({
                         </Action>
                       ) : (
                         <span className="text-slate-500">
-                          No eligible payment
+                          <T text="No eligible payment" />
                         </span>
                       )}
                       <Action {...props} kind="ignore" label="Ignore" />

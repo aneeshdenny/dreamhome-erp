@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import Link from "next/link";
 import {
   Calculator,
@@ -53,7 +54,7 @@ export default async function Planning({
             href={"/planning?view=" + key}
           >
             <Icon size={16} className="hidden sm:block" />
-            {name}
+            <T text={name} />
           </Link>
         ))}
       </nav>
@@ -63,7 +64,7 @@ export default async function Planning({
         <p>
           {admin ? (
             <Link className="underline" href="/settings">
-              Create your project in Settings
+              <T text="Create your project in Settings" />
             </Link>
           ) : (
             "Ask an administrator to create the project."

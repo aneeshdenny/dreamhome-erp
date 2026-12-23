@@ -1,4 +1,5 @@
 "use client";
+import { T, useT } from "@/components/mobile/language";
 
 import { useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
@@ -20,6 +21,7 @@ export function FinanceForm({
   confirmText?: string;
 }) {
   const router = useRouter();
+  const t = useT();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   return (
@@ -30,7 +32,7 @@ export function FinanceForm({
       }
       onSubmit={async (event) => {
         event.preventDefault();
-        if (busy || (confirmText && !window.confirm(confirmText))) return;
+        if (busy || (confirmText && !window.confirm(t(confirmText)))) return;
         const form = event.currentTarget;
         const data = new FormData(form);
         setBusy(true);
@@ -79,10 +81,10 @@ export function FinanceForm({
           variant={compact ? "outline" : "default"}
           size={compact ? "sm" : "default"}
         >
-          {busy ? "Saving…" : label}
+          <T text={busy ? "Saving…" : label} />
         </Button>
         <span role="status" className="text-sm">
-          {message}
+          <T text={message} />
         </span>
       </div>
     </form>

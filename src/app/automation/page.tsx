@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { requirePage } from "@/lib/auth";
@@ -37,7 +38,9 @@ export default async function AutomationPage({
         title="Automation"
         intro="Create a project in Settings to begin."
       >
-        <Link href="/settings">Settings</Link>
+        <Link href="/settings">
+          <T text="Settings" />
+        </Link>
       </FinancePage>
     );
   const projectId = project.id;
@@ -73,7 +76,7 @@ export default async function AutomationPage({
               aria-current={view === key ? "page" : undefined}
               className="rounded-lg border bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-teal-50 aria-[current=page]:border-teal-800 aria-[current=page]:bg-teal-800 aria-[current=page]:text-white"
             >
-              {label}
+              <T text={label} />
             </Link>
           ))}
         </nav>
@@ -84,11 +87,12 @@ export default async function AutomationPage({
             title={receipt ? "Read an existing receipt" : "Scan a receipt"}
           >
             <p className={hint}>
-              Local English text recognition for PNG, JPEG or the first page of
-              a PDF, up to 5 MiB.{" "}
-              {receipt
-                ? "Reading an attachment leaves the expense unchanged."
-                : "Review the suggested amount, date and category before saving."}
+              <T text="Local English text recognition for PNG, JPEG or the first page of a PDF, up to 5 MiB." />{" "}
+              {receipt ? (
+                <T text="Reading an attachment leaves the expense unchanged." />
+              ) : (
+                <T text="Review the suggested amount, date and category before saving." />
+              )}
             </p>
             <Scanner
               key={receipt ?? "new"}
@@ -100,10 +104,7 @@ export default async function AutomationPage({
           {admin && (
             <Panel title="Automatic categorization">
               <p className={hint}>
-                Receipt text and new expense descriptions are checked for
-                keywords. The longest matching rule wins, followed by category
-                names and common construction terms. You can override a
-                suggestion.
+                <T text="Receipt text and new expense descriptions are checked for keywords. The longest matching rule wins, followed by category names and common construction terms. You can override a suggestion." />
               </p>
               {categories.length ? (
                 <Action
@@ -126,7 +127,7 @@ export default async function AutomationPage({
                 </Action>
               ) : (
                 <Link href="/settings" className="underline">
-                  Create categories in Settings
+                  <T text="Create categories in Settings" />
                 </Link>
               )}
               <Ledger

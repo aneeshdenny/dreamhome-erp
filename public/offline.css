@@ -1,0 +1,121 @@
+@font-face {
+  font-family: Malayalam;
+  src: url(/ml.woff2) format("woff2");
+  font-display: swap;
+}
+:root {
+  color-scheme: light dark;
+  --paper: light-dark(#f3f8f8, #0a171b);
+  --panel: light-dark(white, #17282d);
+  --line: light-dark(#d4e2e3, #354d51);
+  --teal: light-dark(#08685e, #79e0c7);
+  font:
+    16px/1.6 system-ui,
+    Malayalam,
+    sans-serif;
+  background: var(--paper);
+  color: light-dark(#143038, #edf9fa);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+main {
+  margin: auto;
+  max-width: 42rem;
+  padding: env(safe-area-inset-top) 12px
+    calc(24px + env(safe-area-inset-bottom));
+}
+section {
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 20px;
+  background: var(--panel);
+  margin: 18px 0;
+}
+header,
+.line {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+}
+header button {
+  margin-left: auto;
+}
+h1 {
+  font-size: 1.55rem;
+}
+h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.7rem;
+}
+button,
+input {
+  padding: 10px 14px;
+  min-height: 44px;
+  border-radius: 10px;
+  font: inherit;
+  border: 1px solid var(--line);
+  box-sizing: border-box;
+}
+button {
+  cursor: pointer;
+  color: white;
+  background: #07665e;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+button:disabled {
+  opacity: 0.55;
+}
+#language,
+#erase,
+.secondary {
+  color: var(--teal);
+  background: var(--panel);
+}
+a,
+#message {
+  color: var(--teal);
+  font-weight: 600;
+}
+#message:not(:empty) {
+  position: sticky;
+  z-index: 1;
+  top: env(safe-area-inset-top, 0);
+  background: var(--panel);
+  padding: 8px;
+  border-left: 3px solid;
+}
+label {
+  display: block;
+  font-size: 0.9rem;
+}
+input {
+  display: block;
+  width: 100%;
+  font-size: 1rem;
+  margin: 4px 0 12px;
+}
+section .line {
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+section .line:last-child {
+  border: 0;
+}
+.line span {
+  flex: 1;
+  min-width: 95px;
+}
+p {
+  font-size: 0.92rem;
+}
+strong {
+  overflow-wrap: anywhere;
+}

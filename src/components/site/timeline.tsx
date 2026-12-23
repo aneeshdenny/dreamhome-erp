@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import type { ConstructionStage, Vendor } from "@prisma/client";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
@@ -57,8 +58,7 @@ function StageForm({ site, row }: { site: Site; row?: ConstructionStage }) {
       />
       <input type="hidden" name="status" value={row?.status ?? "PLANNED"} />
       <p className="self-end text-xs leading-5 text-slate-600">
-        Leave both dates blank for unscheduled work. Completion sets the status
-        automatically. Zero means planned and 100% means complete.
+        <T text="Leave both dates blank for unscheduled work. Completion sets the status automatically. Zero means planned and 100% means complete." />
       </p>
     </SiteForm>
   );
@@ -80,14 +80,18 @@ function VendorForm({ site, row }: { site: Site; row?: Vendor }) {
         required
       />
       <label className="grid gap-2 text-sm font-medium">
-        Role
+        <T text="Role" />
         <select
           className="rounded-md border p-2"
           name="role"
           defaultValue={row?.contractor ? "contractor" : "vendor"}
         >
-          <option value="vendor">Vendor</option>
-          <option value="contractor">Contractor</option>
+          <option value="vendor">
+            <T text="Vendor" />
+          </option>
+          <option value="contractor">
+            <T text="Contractor" />
+          </option>
         </select>
       </label>
       <Field
@@ -117,11 +121,12 @@ function CostsLink({ expenses, query }: { expenses: Costs; query: string }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
       <p>
-        Total {money(billed)} · Paid {money(paid)} · Due{" "}
-        {money(billed.minus(paid))}
+        <T text="Total" /> {money(billed)} <T text="· Paid" /> {money(paid)}{" "}
+        <T text="· Due" /> {money(billed.minus(paid))}
       </p>
       <Link className="text-teal-800 underline" href={"/expenses?" + query}>
-        View expenses ({expenses.length})
+        <T text="View expenses (" />
+        {expenses.length})
       </Link>
     </div>
   );
@@ -141,14 +146,18 @@ export async function Directory({ site }: { site: Site }) {
       )}
       <Panel title={"Vendors & contractors · " + vendors.length}>
         <p>
-          Choose the contractor role to compare quotations. Assign a vendor in{" "}
+          <T text="Choose the contractor role to compare quotations. Assign a vendor in" />{" "}
           <Link className="text-teal-800 underline" href="/expenses">
-            Expenses
+            <T text="Expenses" />
           </Link>{" "}
-          to track billed work.
+          <T text="to track billed work." />
         </p>
         {vendors.map((v) => (
-          <article key={v.id} className="space-y-3 border-t pt-4">
+          <article
+            id={"vendor-" + v.id}
+            key={v.id}
+            className="space-y-3 border-t pt-4"
+          >
             <h3 className="font-semibold">{v.name}</h3>
             <p>
               {[v.contractor ? "Contractor" : "Vendor", v.trade, v.phone]
@@ -173,7 +182,7 @@ function Gantt({ rows, today }: { rows: Scheduled[]; today: string }) {
   if (!rows.length)
     return (
       <p className="rounded-lg bg-slate-50 p-5">
-        Add planned start and finish dates to show stage bars here.
+        <T text="Add planned start and finish dates to show stage bars here." />
       </p>
     );
   const first = Math.min(...rows.map((r) => +r.startDate));
@@ -300,9 +309,7 @@ export async function Timeline({ site }: { site: Site }) {
       <Panel title="Construction timeline">
         <Gantt rows={timed} today={site.today} />
         <p className="text-xs text-slate-600">
-          Light bars show the planned dates. Dark fill shows progress. Red marks
-          overdue stages and the gold line marks today within the schedule. The
-          average gives each stage equal weight once all percentages are known.
+          <T text="Light bars show the planned dates. Dark fill shows progress. Red marks overdue stages and the gold line marks today within the schedule. The average gives each stage equal weight once all percentages are known." />
         </p>
       </Panel>
       {all.map((s) => {
@@ -324,9 +331,13 @@ export async function Timeline({ site }: { site: Site }) {
                     : "font-semibold text-teal-800"
                 }
               >
-                {statuses[s.status]} ·{" "}
-                {s.progress === null ? "Progress unknown" : s.progress + "%"}
-                {late(s) ? " · Overdue" : ""}
+                <T text={statuses[s.status]} /> ·{" "}
+                {s.progress === null ? (
+                  <T text="Progress unknown" />
+                ) : (
+                  s.progress + "%"
+                )}
+                {late(s) ? <T text=" · Overdue" /> : ""}
               </span>
             </div>
             <progress
@@ -336,23 +347,27 @@ export async function Timeline({ site }: { site: Site }) {
               className="h-2 w-full accent-teal-700"
             />
             <p>
-              {s.startDate && s.endDate
-                ? iso(s.startDate) + " – " + iso(s.endDate)
-                : "Unscheduled"}
-              {s.budget &&
-                " · Budget " +
-                  money(s.budget) +
-                  " · " +
-                  money(s.budget.minus(total).abs()) +
-                  (total.gt(s.budget) ? " over budget" : " remaining")}
+              {s.startDate && s.endDate ? (
+                iso(s.startDate) + " – " + iso(s.endDate)
+              ) : (
+                <T text="Unscheduled" />
+              )}
+              {s.budget && (
+                <>
+                  {" "}
+                  · <T text="Budget" /> {money(s.budget)} ·{" "}
+                  {money(s.budget.minus(total).abs())}{" "}
+                  <T text={total.gt(s.budget) ? "over budget" : "remaining"} />
+                </>
+              )}
             </p>
             <CostsLink expenses={expenses} query={"stage=" + s.id} />
             <div className="flex flex-wrap gap-5 text-teal-800 underline">
               <Link href={"/construction?view=log&stage=" + s.id}>
-                Daily log
+                <T text="Daily log" />
               </Link>
               <Link href={"/construction?view=photos&stage=" + s.id}>
-                Progress photos
+                <T text="Progress photos" />
               </Link>
             </div>
             {site.canEdit && (
@@ -363,11 +378,12 @@ export async function Timeline({ site }: { site: Site }) {
             {updates.length > 0 && (
               <details>
                 <summary className="cursor-pointer">
-                  Progress history ({updates.length})
+                  <T text="Progress history (" />
+                  {updates.length})
                 </summary>
                 {updates.map((u) => (
                   <p className="mt-2 text-slate-600" key={u.id}>
-                    {day(u.createdAt)} · {statuses[u.status]}{" "}
+                    {day(u.createdAt)} · <T text={statuses[u.status]} />{" "}
                     {u.progress === null ? "" : u.progress + "%"} · {u.author}
                   </p>
                 ))}

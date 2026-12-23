@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/mobile/language";
 
 import { createContext, useContext } from "react";
 import type { Expense } from "./types";
@@ -21,13 +22,15 @@ export function AssignmentFields({ expense }: { expense?: Expense }) {
   return (
     <div className="grid gap-3 sm:grid-cols-2">
       <label className="grid min-w-0 gap-2 text-sm">
-        Vendor / contractor
+        <T text="Vendor / contractor" />
         <select
           className="min-w-0 rounded border p-2"
           name="vendorId"
           defaultValue={expense?.vendorId ?? ""}
         >
-          <option value="">Unassigned</option>
+          <option value="">
+            <T text="Unassigned" />
+          </option>
           {vendors.map((v) => (
             <option key={v.id} value={v.id}>
               {v.name}
@@ -36,13 +39,15 @@ export function AssignmentFields({ expense }: { expense?: Expense }) {
         </select>
       </label>
       <label className="grid min-w-0 gap-2 text-sm">
-        Construction stage
+        <T text="Construction stage" />
         <select
           className="min-w-0 rounded border p-2"
           name="stageId"
           defaultValue={expense?.stageId ?? ""}
         >
-          <option value="">Unassigned</option>
+          <option value="">
+            <T text="Unassigned" />
+          </option>
           {stages.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
@@ -51,7 +56,7 @@ export function AssignmentFields({ expense }: { expense?: Expense }) {
         </select>
       </label>
       <label className="grid gap-2 text-sm">
-        Due date
+        <T text="Due date" />
         <input
           className="rounded border p-2"
           type="date"
@@ -64,8 +69,11 @@ export function AssignmentFields({ expense }: { expense?: Expense }) {
         />
       </label>
       <p className="self-end text-xs text-zinc-500">
-        Manage these lists under Vendors &amp; stages. Attach receipts after
-        saving.
+        <T
+          text={
+            "Manage these lists under Vendors & stages. Attach receipts after saving."
+          }
+        />
       </p>
     </div>
   );

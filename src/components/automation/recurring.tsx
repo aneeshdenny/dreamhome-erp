@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import Link from "next/link";
 import { Field, Panel, Ledger } from "@/components/finance";
 import { Select } from "@/components/site/controls";
@@ -68,8 +69,7 @@ export async function Recurring({
       <div className="grid gap-5 lg:grid-cols-2">
         <Panel title="Recurring expense">
           <p className={hint}>
-            Each due date creates an unpaid bill. Past dates are included, up to
-            60 entries per schedule per run.
+            <T text="Each due date creates an unpaid bill. Past dates are included, up to 60 entries per schedule per run." />
           </p>
           <Action
             projectId={projectId}
@@ -106,11 +106,11 @@ export async function Recurring({
         </Panel>
         <Panel title="Monthly EMI">
           <p className={hint}>
-            Generates instalments due. Record a matching repayment in{" "}
+            <T text="Generates instalments due. Record a matching repayment in" />{" "}
             <Link className={link} href="/loans">
-              Loans
+              <T text="Loans" />
             </Link>{" "}
-            or link an existing payment below.
+            <T text="or link an existing payment below." />
           </p>
           {loans.length ? (
             <Action projectId={projectId} kind="schedule" label="Schedule EMI">
@@ -136,7 +136,7 @@ export async function Recurring({
             </Action>
           ) : (
             <Link href="/loans" className={link}>
-              Add a loan first
+              <T text="Add a loan first" />
             </Link>
           )}
         </Panel>
@@ -144,8 +144,7 @@ export async function Recurring({
       <Panel title="Schedules">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className={hint}>
-            Monthly bills retain their original day, using the last day in
-            shorter months. Resume skips paused dates.
+            <T text="Monthly bills retain their original day, using the last day in shorter months. Resume skips paused dates." />
           </p>
           <Action
             projectId={projectId}
@@ -190,13 +189,13 @@ export async function Recurring({
       <Panel title="Generated bills and instalments">
         <div className="flex gap-4">
           <Link href={url} className={open ? link : "text-sm font-semibold"}>
-            All entries
+            <T text="All entries" />
           </Link>
           <Link
             href={url + "&state=due"}
             className={open ? "text-sm font-semibold" : link}
           >
-            Open EMIs
+            <T text="Open EMIs" />
           </Link>
         </div>
         <Ledger
@@ -239,7 +238,7 @@ export async function Recurring({
                     className={link}
                     href={"/expenses?q=" + encodeURIComponent(e.rule.title)}
                   >
-                    Expenses
+                    <T text="Expenses" />
                   </Link>
                 ) : e.payment ? (
                   <Action
@@ -267,7 +266,7 @@ export async function Recurring({
                       </Action>
                     ) : (
                       <Link href="/loans" className={link}>
-                        Record repayment
+                        <T text="Record repayment" />
                       </Link>
                     )}
                     <Action

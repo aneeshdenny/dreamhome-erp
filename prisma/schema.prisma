@@ -42,6 +42,7 @@ model Project {
 }
 
 model Expense {
+  quickKey String? @unique
   occurrence Occurrence?
   deletedAt DateTime?
   dueDate DateTime? @db.Date
@@ -259,6 +260,12 @@ enum Role {
 }
 
 model AppUser {
+  displayName String? @db.VarChar(60)
+  language String @default("en")
+  theme String @default("system")
+  avatar String @default("teal")
+  reads NoticeRead[]
+  devices PushDevice[]
   id String @id @default(cuid())
   email String @unique
   passwordHash String
@@ -572,4 +579,25 @@ model BankLine {
   loanPayment LoanPayment? @relation(fields:[loanPaymentId], references:[id])
   @@unique([projectId,account,fingerprint])
   @@index([projectId,date])
+}
+
+model NoticeRead {
+  userId String
+  user AppUser @relation(fields:[userId], references:[id], onDelete:Cascade)
+  event String
+  readAt DateTime @default(now())
+  @@id([userId,event])
+}
+
+model PushDevice {
+  id String @id @default(cuid())
+  userId String
+  user AppUser @relation(fields:[userId], references:[id], onDelete:Cascade)
+  endpoint String @unique
+  p256dh String
+  auth String
+  lastBatch String?
+  status String @default("READY")
+  updatedAt DateTime @updatedAt
+  @@index([userId])
 }

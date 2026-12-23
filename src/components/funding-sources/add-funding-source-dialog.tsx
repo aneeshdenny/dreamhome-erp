@@ -1,4 +1,5 @@
 "use client";
+import { T, useT } from "@/components/mobile/language";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -25,30 +26,27 @@ import {
 } from "@/components/ui/select";
 
 export function AddFundingSourceDialog() {
+  const t = useT();
+
   const router = useRouter();
 
   const [open, setOpen] = useState(false);
   const [name, setName] = useState("");
   const [type, setType] = useState("");
 
-  async function handleSubmit(
-    e: React.FormEvent<HTMLFormElement>
-  ) {
+  async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
-    const response = await fetch(
-      "/api/funding-sources",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          name,
-          type,
-        }),
-      }
-    );
+    const response = await fetch("/api/funding-sources", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        name,
+        type,
+      }),
+    });
 
     if (!response.ok) {
       alert("Failed to create funding source");
@@ -66,66 +64,59 @@ export function AddFundingSourceDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         <Button>
-          Add Funding Source
+          <T text="Add Funding Source" />
         </Button>
       </DialogTrigger>
 
       <DialogContent>
         <DialogHeader>
           <DialogTitle>
-            Add Funding Source
+            <T text="Add Funding Source" />
           </DialogTitle>
 
           <DialogDescription>
-            Create a new funding source.
+            <T text="Create a new funding source." />
           </DialogDescription>
         </DialogHeader>
 
-        <form
-          onSubmit={handleSubmit}
-          className="space-y-4"
-        >
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-2">
-            <Label>Name</Label>
+            <Label>
+              <T text="Name" />
+            </Label>
 
             <Input
               value={name}
-              onChange={(e) =>
-                setName(e.target.value)
-              }
-              placeholder="Enter name"
+              onChange={(e) => setName(e.target.value)}
+              placeholder={t("Enter name")}
               required
             />
           </div>
 
           <div className="space-y-2">
-            <Label>Type</Label>
+            <Label>
+              <T text="Type" />
+            </Label>
 
-            <Select
-              value={type}
-              onValueChange={setType}
-            >
+            <Select value={type} onValueChange={setType}>
               <SelectTrigger>
-                <SelectValue placeholder="Select type" />
+                <SelectValue placeholder={t("Select type")} />
               </SelectTrigger>
 
               <SelectContent>
                 <SelectItem value="HOME_LOAN">
-                  Home Loan
+                  <T text="Home Loan" />
                 </SelectItem>
 
                 <SelectItem value="CONTRIBUTOR">
-                  Contributor
+                  <T text="Contributor" />
                 </SelectItem>
               </SelectContent>
             </Select>
           </div>
 
-          <Button
-            type="submit"
-            className="w-full"
-          >
-            Save
+          <Button type="submit" className="w-full">
+            <T text="Save" />
           </Button>
         </form>
       </DialogContent>

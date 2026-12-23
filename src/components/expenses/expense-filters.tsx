@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/mobile/language";
 import { useState, type ReactNode } from "react";
 import { SlidersHorizontal } from "lucide-react";
 
@@ -20,8 +21,12 @@ export function ExpenseFilters({
         onClick={() => setOpen(!open)}
       >
         <SlidersHorizontal size={16} />
-        {open ? "Hide search and filters" : "Search and filters"}
-        {active ? " · Applied" : ""}
+        {open ? (
+          <T text="Hide search and filters" />
+        ) : (
+          <T text="Search and filters" />
+        )}
+        {active ? <T text=" · Applied" /> : ""}
       </button>
       <div id="expense-filters" className={open ? "block" : "hidden md:block"}>
         {children}

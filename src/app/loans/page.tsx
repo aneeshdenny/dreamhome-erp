@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import { requirePage } from "@/lib/auth";
 import { PaymentFields, PaymentLabel } from "@/components/payment-fields";
 import {
@@ -53,7 +54,9 @@ export default async function LoansPage() {
   if (!project)
     return (
       <FinancePage title="Loans" intro="Set up your project first.">
-        <Link href="/settings">Open Settings</Link>
+        <Link href="/settings">
+          <T text="Open Settings" />
+        </Link>
       </FinancePage>
     );
   const [loans, sources, people, openEmis] = await Promise.all([
@@ -84,7 +87,7 @@ export default async function LoansPage() {
         href="/planning?view=emi"
         className="inline-block font-medium text-teal-800 underline"
       >
-        Calculate EMIs and compare prepayments
+        <T text="Calculate EMIs and compare prepayments" />
       </Link>
       <Panel title="New loan">
         <FinanceForm endpoint="/api/loans" label="Add loan">
@@ -103,22 +106,25 @@ export default async function LoansPage() {
         </FinanceForm>
       </Panel>
       <p className="text-sm">
-        Create home loan sources and contributors in{" "}
+        <T text="Create home loan sources and contributors in" />{" "}
         <Link className="underline" href="/funding-sources">
-          Funding Sources
+          <T text="Funding Sources" />
         </Link>
-        . Linking assigns the source’s entire payment history to one loan.
+        <T text=". Linking assigns the source’s entire payment history to one loan." />
       </p>
       {loans.map((loan) => {
         const b = balances(loan);
         const hidden = <input type="hidden" name="loanId" value={loan.id} />;
         return (
-          <Panel key={loan.id} title={loan.title}>
+          <Panel id={"loan-" + loan.id} key={loan.id} title={loan.title}>
             <p className="text-sm">
-              Annual rate{" "}
-              {loan.interestRate ? loan.interestRate.toString() + "%" : "—"} ·
-              EMI {loan.emiAmount ? money(loan.emiAmount) : "—"} · Sources{" "}
-              {loan.sources.map((s) => s.name).join(", ") || "none linked"}
+              <T text="Annual rate" />{" "}
+              {loan.interestRate ? loan.interestRate.toString() + "%" : "—"}{" "}
+              <T text="· EMI" /> {loan.emiAmount ? money(loan.emiAmount) : "—"}{" "}
+              <T text="· Sources" />{" "}
+              {loan.sources.map((s) => s.name).join(", ") || (
+                <T text="none linked" />
+              )}
             </p>
             <Totals
               values={{
@@ -134,7 +140,7 @@ export default async function LoansPage() {
             />
             <details data-write>
               <summary className="mb-3 cursor-pointer">
-                Edit rate and monthly EMI
+                <T text="Edit rate and monthly EMI" />
               </summary>
               <FinanceForm
                 key={String(loan.interestRate) + "-" + String(loan.emiAmount)}
@@ -162,9 +168,11 @@ export default async function LoansPage() {
             </details>
             <details>
               <summary className="cursor-pointer mb-3">
-                {loan.disbursed
-                  ? "Update cumulative disbursement"
-                  : "Confirm disbursement to calculate balances"}
+                {loan.disbursed ? (
+                  <T text="Update cumulative disbursement" />
+                ) : (
+                  <T text="Confirm disbursement to calculate balances" />
+                )}
               </summary>
               <FinanceForm endpoint="/api/loans" label="Save disbursement">
                 {hidden}
@@ -182,7 +190,7 @@ export default async function LoansPage() {
                 {hidden}
                 <input type="hidden" name="kind" value="link" />
                 <label className="grid gap-2 text-sm">
-                  Unlinked source and prior spending
+                  <T text="Unlinked source and prior spending" />
                   <select
                     name="sourceId"
                     required
@@ -190,7 +198,7 @@ export default async function LoansPage() {
                     defaultValue=""
                   >
                     <option value="" disabled>
-                      Select a source
+                      <T text="Select a source" />
                     </option>
                     {sources.map((s) => (
                       <option key={s.id} value={s.id}>
@@ -244,19 +252,21 @@ export default async function LoansPage() {
             {loan.disbursed && !b.pending && (
               <details>
                 <summary className="mb-3 cursor-pointer">
-                  Record repayment
+                  <T text="Record repayment" />
                 </summary>
                 <FinanceForm endpoint="/api/loans" label="Save repayment">
                   {hidden}
                   <input type="hidden" name="kind" value="payment" />
                   <label className="grid gap-2 text-sm">
-                    Scheduled EMI
+                    <T text="Scheduled EMI" />
                     <select
                       className="rounded border p-2"
                       name="occurrenceId"
                       defaultValue=""
                     >
-                      <option value="">Standalone repayment</option>
+                      <option value="">
+                        <T text="Standalone repayment" />
+                      </option>
                       {openEmis
                         .filter((e) => e.rule.loanId === loan.id)
                         .map((e) => (
@@ -268,7 +278,7 @@ export default async function LoansPage() {
                     </select>
                   </label>
                   <label className="grid gap-2 text-sm">
-                    Paid by
+                    <T text="Paid by" />
                     <select
                       name="personId"
                       className="rounded border p-2"
@@ -276,7 +286,7 @@ export default async function LoansPage() {
                       defaultValue=""
                     >
                       <option disabled value="">
-                        Select contributor
+                        <T text="Select contributor" />
                       </option>
                       {people.map((p) => (
                         <option key={p.id} value={p.id}>

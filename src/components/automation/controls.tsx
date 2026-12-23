@@ -1,3 +1,4 @@
+import { T } from "@/components/mobile/language";
 import { FinanceForm } from "@/components/finance-form";
 import type { ReactNode } from "react";
 import Link from "next/link";
@@ -55,13 +56,14 @@ export function Pager({
     <div className="flex items-center gap-4 text-sm">
       {page > 1 && (
         <Link className={link} href={url + "&page=" + (page - 1)}>
-          Previous
+          <T text="Previous" />
         </Link>
       )}
-      Page {page} of {Math.max(1, Math.ceil(count / pageSize))}
+      <T text="Page" /> {page} <T text="of" />{" "}
+      {Math.max(1, Math.ceil(count / pageSize))}
       {page * pageSize < count && (
         <Link className={link} href={url + "&page=" + (page + 1)}>
-          Next
+          <T text="Next" />
         </Link>
       )}
     </div>

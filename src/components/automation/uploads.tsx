@@ -1,4 +1,5 @@
 "use client";
+import { T, useT } from "@/components/mobile/language";
 
 import { useEffect, useState } from "react";
 import Image from "next/image";
@@ -47,7 +48,7 @@ function Original({ file, url }: { file: File; url: string }) {
         rel="noopener noreferrer"
         className="text-sm font-medium text-teal-800 underline"
       >
-        View original receipt
+        <T text="View original receipt" />
       </a>
     </div>
   );
@@ -62,6 +63,8 @@ export function Scanner({
   categories: Options;
   today: string;
 }) {
+  const t = useT();
+
   const [draft, setDraft] = useState<Draft>();
   const [file, setFile] = useState<File>();
   const [preview, setPreview] = useState<string>();
@@ -113,7 +116,7 @@ export function Scanner({
         >
           {!receipt && (
             <input
-              aria-label="Receipt"
+              aria-label={t("Receipt")}
               required
               type="file"
               accept="image/png,image/jpeg,application/pdf"
@@ -127,11 +130,13 @@ export function Scanner({
           )}
           <Button className="w-fit" disabled={busy || (!receipt && !file)}>
             <FileScan />
-            {busy
-              ? "Reading receipt…"
-              : receipt
-                ? "Read attached receipt"
-                : "Scan receipt"}
+            {busy ? (
+              <T text="Reading receipt…" />
+            ) : receipt ? (
+              "Read attached receipt"
+            ) : (
+              <T text="Scan receipt" />
+            )}
           </Button>
         </form>
       ) : (
@@ -139,7 +144,7 @@ export function Scanner({
           {file && preview && <Original file={file} url={preview} />}
           <details open={!!receipt} className="rounded-md border p-3 text-sm">
             <summary className="cursor-pointer font-medium">
-              Extracted text · {file?.name ?? "attached receipt"}
+              <T text="Extracted text ·" /> {file?.name ?? "attached receipt"}
             </summary>
             <pre className="mt-3 max-h-64 overflow-auto whitespace-pre-wrap break-all text-xs">
               {draft.raw || "No text detected. Enter the details manually."}
@@ -154,8 +159,7 @@ export function Scanner({
               }}
             >
               <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-950 sm:col-span-2">
-                Check the receipt, especially the total, before saving. The
-                expense will be unpaid until you add a payment.
+                <T text="Check the receipt, especially the total, before saving. The expense will be unpaid until you add a payment." />
               </p>
               <Field
                 label="Expense title"
@@ -192,7 +196,11 @@ export function Scanner({
               <Field label="Note" name="note" maxLength={1000} />
               <div className="flex flex-wrap gap-2 sm:col-span-2">
                 <Button disabled={busy}>
-                  {busy ? "Saving…" : "Save expense and receipt"}
+                  {busy ? (
+                    <T text="Saving…" />
+                  ) : (
+                    <T text="Save expense and receipt" />
+                  )}
                 </Button>
                 <Button
                   type="button"
@@ -205,7 +213,7 @@ export function Scanner({
                     setMessage("");
                   }}
                 >
-                  Discard
+                  <T text="Discard" />
                 </Button>
               </div>
             </form>
@@ -213,11 +221,17 @@ export function Scanner({
         </>
       )}
       <p role="status" className="text-sm">
-        {message}
+        <T text={message} />
       </p>
       <div className="flex gap-4 text-sm font-medium text-teal-800 underline">
-        <Link href="/expenses">Open expenses</Link>
-        {receipt && <Link href="/automation">Scan a new file</Link>}
+        <Link href="/expenses">
+          <T text="Open expenses" />
+        </Link>
+        {receipt && (
+          <Link href="/automation">
+            <T text="Scan a new file" />
+          </Link>
+        )}
       </div>
     </div>
   );
@@ -232,6 +246,8 @@ type Preview = {
 };
 
 export function BankImport({ projectId }: { projectId: string }) {
+  const t = useT();
+
   const [preview, setPreview] = useState<Preview>();
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -276,10 +292,10 @@ export function BankImport({ projectId }: { projectId: string }) {
         maxLength={60}
         required
         disabled={busy}
-        placeholder="e.g. Construction account"
+        placeholder={t("e.g. Construction account")}
       />
       <label className="grid min-w-0 gap-2 font-medium">
-        Bank statement
+        <T text="Bank statement" />
         <input
           className={fileStyle}
           type="file"
@@ -292,12 +308,12 @@ export function BankImport({ projectId }: { projectId: string }) {
       {preview && (
         <div className="space-y-2 rounded-md bg-slate-50 p-4 sm:col-span-2">
           <p className="font-medium">
-            {preview.newCount} new debits ·{" "}
+            {preview.newCount} <T text="new debits ·" />{" "}
             {formatCurrency(Number(preview.total))}
           </p>
           <p>
-            {preview.duplicates} duplicates · {preview.skipped} credits or zero
-            entries skipped
+            {preview.duplicates} <T text="duplicates ·" /> {preview.skipped}{" "}
+            <T text="credits or zero entries skipped" />
           </p>
           {preview.sample.map((row, i) => (
             <p key={i} className="flex justify-between gap-3">
@@ -307,19 +323,27 @@ export function BankImport({ projectId }: { projectId: string }) {
               <span>{formatCurrency(Number(row.amount))}</span>
             </p>
           ))}
-          {preview.newCount > 5 && <p>Showing the first five new debits.</p>}
+          {preview.newCount > 5 && (
+            <p>
+              <T text="Showing the first five new debits." />
+            </p>
+          )}
         </div>
       )}
       <div className="flex flex-wrap items-center gap-3 sm:col-span-2">
         <Button disabled={busy || preview?.newCount === 0}>
           <Upload />
-          {busy
-            ? "Processing…"
-            : preview
-              ? "Import debits"
-              : "Preview statement"}
+          {busy ? (
+            <T text="Processing…" />
+          ) : preview ? (
+            "Import debits"
+          ) : (
+            "Preview statement"
+          )}
         </Button>
-        <p role="status">{message}</p>
+        <p role="status">
+          <T text={message} />
+        </p>
       </div>
     </form>
   );

@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/mobile/language";
 import { useMemo, useState } from "react";
 import { Calculator } from "lucide-react";
 import { calculateEmi, type Scenario } from "@/lib/emi";
@@ -31,7 +32,7 @@ export function EmiCalculator({ options }: { options: Option[] }) {
   function field(key: keyof Scenario, label: string, step = "0.01") {
     return (
       <label className="grid min-w-0 gap-1 text-sm font-medium">
-        {label}
+        <T text={label} />
         <input
           className="min-w-0 rounded-lg border p-2.5"
           type="number"
@@ -49,11 +50,11 @@ export function EmiCalculator({ options }: { options: Option[] }) {
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="space-y-4 rounded-2xl border bg-white p-5">
           <h2 className="flex items-center gap-2 font-semibold">
-            <Calculator size={19} className="text-teal-700" /> Loan EMI
-            calculator
+            <Calculator size={19} className="text-teal-700" />{" "}
+            <T text="Loan EMI calculator" />
           </h2>
           <label className="grid gap-1 text-sm font-medium">
-            Starting figures
+            <T text="Starting figures" />
             <select
               className="min-w-0 max-w-full truncate rounded-lg border p-2.5"
               value={selected}
@@ -69,16 +70,20 @@ export function EmiCalculator({ options }: { options: Option[] }) {
                   {l.title}
                 </option>
               ))}
-              <option value="">Custom example</option>
+              <option value="">
+                <T text="Custom example" />
+              </option>
             </select>
           </label>
           <p className="text-xs text-slate-600">
-            {!loan
-              ? "Sample values. Enter your own figures to compare."
-              : !loan.principal || loan.principal === "0"
-                ? "Starts with the sanctioned limit because there is no confirmed positive balance."
-                : "Starts with the recorded outstanding principal."}{" "}
-            Changes here stay in this calculator.
+            {!loan ? (
+              <T text="Sample values. Enter your own figures to compare." />
+            ) : !loan.principal || loan.principal === "0" ? (
+              <T text="Starts with the sanctioned limit because there is no confirmed positive balance." />
+            ) : (
+              <T text="Starts with the recorded outstanding principal." />
+            )}{" "}
+            <T text="Changes here stay in this calculator." />
           </p>
           <div className="grid gap-3 sm:grid-cols-2">
             {field("principal", "Principal (₹)")}
@@ -94,11 +99,15 @@ export function EmiCalculator({ options }: { options: Option[] }) {
           className="budget-panel flex flex-col justify-center gap-5 rounded-2xl p-6 text-white"
         >
           {"error" in result ? (
-            <p>{result.error}</p>
+            <p>
+              <T text={result.error ?? ""} />
+            </p>
           ) : (
             <>
               <div>
-                <p className="text-sm text-teal-100">Monthly instalment</p>
+                <p className="text-sm text-teal-100">
+                  <T text="Monthly instalment" />
+                </p>
                 <p className="mt-1 text-4xl font-semibold">
                   {money(result.emi)}
                 </p>
@@ -119,15 +128,17 @@ export function EmiCalculator({ options }: { options: Option[] }) {
                   Payoff: result.rows.length + " months",
                 }).map(([label, value]) => (
                   <div key={label}>
-                    <dt className="text-sm text-teal-100">{label}</dt>
+                    <dt className="text-sm text-teal-100">
+                      <T text={label} />
+                    </dt>
                     <dd className="font-semibold">{value}</dd>
                   </div>
                 ))}
               </dl>
               {Number(input.extra) > 0 && (
                 <p className="border-t border-white/20 pt-3">
-                  Interest saved {money(result.saved)} · {result.monthsSaved}{" "}
-                  months saved
+                  <T text="Interest saved" /> {money(result.saved)} ·{" "}
+                  {result.monthsSaved} <T text="months saved" />
                 </p>
               )}
             </>
@@ -135,14 +146,13 @@ export function EmiCalculator({ options }: { options: Option[] }) {
         </section>
       </div>
       <p className="text-sm leading-6 text-slate-600">
-        Fixed annual rate, monthly reducing balance, no fees. A prepayment
-        follows the chosen instalment and keeps the EMI unchanged. The last
-        payment clears rounding differences. Check your lender’s schedule before
-        making a payment.
+        <T text="Fixed annual rate, monthly reducing balance, no fees. A prepayment follows the chosen instalment and keeps the EMI unchanged. The last payment clears rounding differences. Check your lender’s schedule before making a payment." />
       </p>
       {!("error" in result) && (
         <section className="rounded-2xl border bg-white p-5">
-          <h2 className="mb-4 font-semibold">Repayment schedule</h2>
+          <h2 className="mb-4 font-semibold">
+            <T text="Repayment schedule" />
+          </h2>
           <div className="max-h-96 overflow-auto">
             <table className="w-full whitespace-nowrap text-right text-sm">
               <thead className="sticky top-0">
