@@ -92,22 +92,20 @@ export async function settlementSnapshot(
   tx: Prisma.TransactionClient,
   projectId: string,
 ) {
-  const [ledger, sources, shares, history] = await Promise.all([
-    readLedger(tx, projectId),
-    tx.fundingSource.findMany({
-      where: { projectId, isActive: true, type: "CONTRIBUTOR" },
-      select: { person: true },
-    }),
-    tx.contributionShare.findMany({
-      where: { projectId },
-      include: { person: true },
-    }),
-    tx.settlement.findMany({
-      where: { projectId },
-      include: { payer: true, recipient: true },
-      orderBy: { recordedAt: "desc" },
-    }),
-  ]);
+  const ledger = await readLedger(tx, projectId);
+  const sources = await tx.fundingSource.findMany({
+    where: { projectId, isActive: true, type: "CONTRIBUTOR" },
+    select: { person: true },
+  });
+  const shares = await tx.contributionShare.findMany({
+    where: { projectId },
+    include: { person: true },
+  });
+  const history = await tx.settlement.findMany({
+    where: { projectId },
+    include: { payer: true, recipient: true },
+    orderBy: { recordedAt: "desc" },
+  });
   const members = new Map<string, Member>();
   function entry(person: { id: string; name: string }) {
     let member = members.get(person.id);

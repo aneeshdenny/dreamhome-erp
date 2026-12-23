@@ -43,15 +43,33 @@ export async function requirePage(role: Role) {
 export async function sameOrigin() {
   const h = await headers();
   const host = h.get("host");
-  const local = /^(localhost|127\.0\.0\.1)(:\d+)?$/.test(host ?? "");
+  const local = /^(localhost|127\.0\.0\.1|\[::1\])(:\d+)?$/.test(host ?? "");
   const origin = h.get("origin");
   return (
     !!origin &&
     (process.env.APP_ORIGIN
       ? origin === process.env.APP_ORIGIN
-      : origin === "https://" + host || (local && origin === "http://" + host))
+      : local && (origin === "https://" + host || origin === "http://" + host))
   );
 }
+// Check the declared size before starting a database transaction.
+// Individual upload handlers enforce smaller limits on each file type.
+export function checkBody(request: Request, maxBytes?: number) {
+  const raw = request.headers.get("content-length");
+  // This app's DELETE endpoints identify records in the URL and ignore request bodies.
+  if (raw === null && (request.method === "DELETE" || !request.body))
+    return null;
+  if (raw === null) return error("Content-Length required", 411);
+  const size = Number(raw);
+  const isForm = request.headers
+    .get("content-type")
+    ?.startsWith("multipart/form-data");
+  const limit = maxBytes ?? (isForm ? 8 * 1024 * 1024 + 16384 : 128 * 1024);
+  if (!Number.isSafeInteger(size) || size < 0 || size > limit)
+    return error("Request too large", 413);
+  return null;
+}
+
 class Rollback {
   constructor(readonly response: Response) {}
 }
@@ -71,6 +89,8 @@ export function protect<A extends unknown[]>(
       return response;
     }
     if (!(await sameOrigin())) return error("Invalid origin", 403);
+    const invalid = checkBody(req);
+    if (invalid) return invalid;
     try {
       return await db.$transaction(
         (tx) =>

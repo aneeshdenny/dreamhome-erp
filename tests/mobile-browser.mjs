@@ -14,6 +14,13 @@ const page = await context.newPage();
 page.setDefaultTimeout(10000);
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message.slice(0, 180)));
+page.on("console", (message) => {
+  if (
+    message.type() === "error" &&
+    /content security policy|hydration failed/i.test(message.text())
+  )
+    errors.push(message.text().slice(0, 180));
+});
 const btn = (name) => page.getByRole("button", { name, exact: true });
 const go = async (path) => {
   await page.goto(base + path, { waitUntil: "domcontentloaded" });

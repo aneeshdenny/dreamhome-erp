@@ -54,34 +54,31 @@ export async function getReport(period: Period) {
   const { project, all, expenses, ledger, loans, sources } =
     await prisma.$transaction(
       async (tx) => {
-        const [project, all, expenses, ledger, loans, sources] =
-          await Promise.all([
-            tx.project.aggregate({ _sum: { budget: true } }),
-            tx.expense.aggregate({
-              where: { deletedAt: null },
-              _sum: { amount: true },
-            }),
-            tx.expense.findMany({
-              where: { deletedAt: null, createdAt: { gte: start, lt: end } },
-              include: { category: true },
-              orderBy: [{ createdAt: "desc" }, { id: "asc" }],
-            }),
-            readLedger(tx),
-            loanList(undefined, tx),
-            tx.fundingSource.findMany({
-              include: {
-                payments: {
-                  where: {
-                    deletedAt: null,
-                    expense: { deletedAt: null },
-                    paidAt: { gte: start, lt: end },
-                  },
-                  select: { amount: true },
-                },
+        const project = await tx.project.aggregate({ _sum: { budget: true } });
+        const all = await tx.expense.aggregate({
+          where: { deletedAt: null },
+          _sum: { amount: true },
+        });
+        const expenses = await tx.expense.findMany({
+          where: { deletedAt: null, createdAt: { gte: start, lt: end } },
+          include: { category: true },
+          orderBy: [{ createdAt: "desc" }, { id: "asc" }],
+        });
+        const ledger = await readLedger(tx);
+        const loans = await loanList(undefined, tx);
+        const sources = await tx.fundingSource.findMany({
+          include: {
+            payments: {
+              where: {
+                deletedAt: null,
+                expense: { deletedAt: null },
+                paidAt: { gte: start, lt: end },
               },
-              orderBy: { name: "asc" },
-            }),
-          ]);
+              select: { amount: true },
+            },
+          },
+          orderBy: { name: "asc" },
+        });
         return { project, all, expenses, ledger, loans, sources };
       },
       { isolationLevel: "RepeatableRead" },

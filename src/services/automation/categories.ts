@@ -6,9 +6,9 @@ export async function categoryFor(
   text: string,
   tx: Prisma.TransactionClient = prisma,
 ) {
-  const [categories, rules] = await Promise.all([
-    tx.expenseCategory.findMany({ orderBy: { name: "asc" } }),
-    tx.categoryRule.findMany({ where: { projectId } }),
-  ]);
+  const categories = await tx.expenseCategory.findMany({
+    orderBy: { name: "asc" },
+  });
+  const rules = await tx.categoryRule.findMany({ where: { projectId } });
   return suggestCategory(text, categories, rules) || null;
 }

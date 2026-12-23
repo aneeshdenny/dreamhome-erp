@@ -148,28 +148,26 @@ export async function budgetSnapshot(
   today: string,
 ) {
   const projectId = project.id;
-  const [saved, bills, groups, phases] = await Promise.all([
-    tx.projectPlan.findUnique({ where: { projectId } }),
-    tx.expense.findMany({
-      where: { projectId, deletedAt: null },
-      select: {
-        amount: true,
-        paidAmount: true,
-        createdAt: true,
-        dueDate: true,
-        categoryId: true,
-        stageId: true,
-      },
-    }),
-    tx.expenseCategory.findMany({
-      orderBy: { name: "asc" },
-      include: { budgets: { where: { projectId } } },
-    }),
-    tx.constructionStage.findMany({
-      where: { projectId },
-      orderBy: { name: "asc" },
-    }),
-  ]);
+  const saved = await tx.projectPlan.findUnique({ where: { projectId } });
+  const bills = await tx.expense.findMany({
+    where: { projectId, deletedAt: null },
+    select: {
+      amount: true,
+      paidAmount: true,
+      createdAt: true,
+      dueDate: true,
+      categoryId: true,
+      stageId: true,
+    },
+  });
+  const groups = await tx.expenseCategory.findMany({
+    orderBy: { name: "asc" },
+    include: { budgets: { where: { projectId } } },
+  });
+  const phases = await tx.constructionStage.findMany({
+    where: { projectId },
+    orderBy: { name: "asc" },
+  });
   const plan: Assumptions = saved ?? defaultPlan;
   const byCategory = new Map<string | null, Money>(),
     byStage = new Map<string | null, Money>();

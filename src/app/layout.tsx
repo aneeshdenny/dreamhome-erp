@@ -4,22 +4,13 @@ import { currentProject } from "@/services/finance/service";
 import { cookies } from "next/headers";
 import { currentUser } from "@/lib/auth";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { GeistSans } from "geist/font/sans";
+import { GeistMono } from "geist/font/mono";
 import "./globals.css";
 
 import { TooltipProvider } from "@/components/ui/tooltip";
 
 import { AppHeader } from "@/components/app-header";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -48,7 +39,7 @@ export default async function RootLayout({
   return (
     <html
       lang={language}
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased ${user?.theme === "dark" ? "dark" : ""}`}
+      className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased ${user?.theme === "dark" ? "dark" : ""}`}
     >
       <body data-role={user?.role} className="min-h-full flex flex-col">
         <Language language={language}>

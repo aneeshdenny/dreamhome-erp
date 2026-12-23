@@ -4,10 +4,10 @@ Dreamhome ERP tracks the finances of a home construction project. The dashboard 
 
 ## Run locally
 
-Use Node.js 22.12 or later in the 22.x series, npm, and a dedicated PostgreSQL development database. The app uses Next.js 16, React 19, Tailwind CSS 4, and Prisma 7.
+Use Node.js 24 (see `.nvmrc`), npm and a dedicated PostgreSQL database. The release checks use PostgreSQL 16. The app uses Next.js 16, React 19, Tailwind CSS 4, and Prisma 7.
 
 1. Run `npm ci` from the repository root.
-2. Create a local `.env` file with a connection string for your empty database. Replace the example credentials and database name. Keep this file out of Git.
+2. Copy `.env.example` to `.env` and supply the connection string for your empty database. Replace the example credentials and database name. Keep this file out of Git.
 
    ```dotenv
    DATABASE_URL="postgresql://user:password@localhost:5432/dreamhome"
@@ -28,6 +28,33 @@ Use Node.js 22.12 or later in the 22.x series, npm, and a dedicated PostgreSQL d
    ```
 
 4. Sign in at [DreamHome](http://localhost:3000). For a fresh database, create a project and expense categories in Settings. Add funding sources, then record payments from the expense details dialog.
+
+## Production deployment
+
+This is a long-running Node.js app. Use a dedicated PostgreSQL database per installation. Keep environment settings in the process environment or a private root `.env` shared by Next.js, Prisma and the background scripts. Use `.env.example` as a reference. Keep secrets and database dumps outside the web root and Git.
+
+### Check a release
+
+Run the following in a clean checkout as an unprivileged user with Node.js 24, npm, Bash, OpenSSL, Chrome and PostgreSQL client and server tools on PATH. The integration suite needs free loopback ports 3192 and 59191. It creates its own temporary databases and keeps outbound notifications simulated.
+
+```sh
+npm ci
+npm audit --audit-level=high
+CHECK_BROWSER=1 npm run verify
+```
+
+The verification command runs Prisma generation, strict ESLint checks, startup tests, TypeScript, a production build and the database suite. Chrome adds mobile layouts, service worker, installation checks and offline draft recovery. Run `npm run verify` without the browser flag when Chrome is unavailable.
+
+### Configure and start
+
+1. Build the release in its own directory with `npm ci` and `npm run build`. This also generates the Prisma client. Keep the build, runtime dependencies, Prisma files, public assets and scripts together. The bundled Geist and Malayalam fonts allow builds without requests to Google Fonts.
+2. Set `APP_ORIGIN` to the exact HTTPS origin, such as `https://erp.example.org`, without a trailing slash. Keep the web listener on loopback behind a [reverse proxy](https://nextjs.org/docs/app/guides/self-hosting). Forward the public host and protocol, terminate TLS, rate-limit sign-in and disable shared caching for HTML and API responses. Buffer incoming requests and pass their content length. A 9 MiB proxy limit accommodates the 8 MiB photo limit and multipart framing. Login accepts 4 KiB and other JSON writes accept 128 KiB.
+3. Mount private persistent storage for `BACKUP_DIR`. Run the scheduler on one instance. Set `RUN_BACKGROUND_JOBS=0` on additional instances or when scheduling both `npm run backup` and `npm run automate` externally. Monitor failures in the server logs.
+4. Before upgrading, pause writes and background jobs, run `npm run backup` against the current database and verify the backup. Run `npm run db:deploy` once from the new release. On a fresh installation create the initial admin using the steps above.
+5. Start under a process supervisor with `npm start`. It binds to `127.0.0.1` on `PORT` (default 3000). A container on a private network can use `npm start -- -H 0.0.0.0` with an HTTPS origin. Send SIGTERM when replacing a running instance and allow time for active jobs to finish.
+6. Route traffic only after `curl -fsS http://127.0.0.1:3000/api/health` returns HTTP 200. The endpoint checks database connectivity and required schema fields, returning 503 if unavailable. The launcher waits up to one minute for readiness before starting jobs. Verify a sign-in, the dashboard and an export through the public HTTPS origin.
+
+The app uses a [per-request script nonce](https://nextjs.org/docs/app/guides/content-security-policy) for rendered pages. Keep the response security headers intact at the proxy. If a rollout fails, stop the new release, keep writes paused and switch back to the previous build when the schema remains compatible. For incompatible migrations, restore the verified backup to a separate database and verify it before switching. Preserve the failed database for reconciliation.
 
 ## Access and recovery
 
@@ -208,10 +235,10 @@ The integration check also tests date boundaries, invalid ranges, PDF downloads 
 
 ## Sample data
 
-**Use a disposable database only.** The seed script deletes existing project and financial records before inserting examples. Check DATABASE_URL before running `npx prisma db seed`.
+Use `npx prisma db seed` with an empty development database. The sample project is created in one transaction. The script refuses to run in production or when a project, person or category already exists. It never clears existing records.
 
 ## Development
 
 Routes and API handlers live in `src/app`. Shared UI lives in `src/components`, business logic in `src/services`, and database definitions and migrations in `prisma`.
 
-Run `npm run lint` and `npx tsc --noEmit` to check changes. Use `npm run build` to build the application and `npm start` to serve a successful build.
+Run `npm run lint` and `npm run typecheck` to check changes. Use `npm run build` to build the application and `npm start` to serve a successful build.

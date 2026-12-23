@@ -1,10 +1,31 @@
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
-import { cookie, digest, error, sameOrigin } from "@/lib/auth";
+import { cookie, digest, error, sameOrigin, checkBody } from "@/lib/auth";
 import { validEmail, validPassword, verify } from "@/lib/password";
 import { prisma } from "@/lib/prisma";
+// Each password verification uses about 128 MiB. Bound concurrent work per process.
+let authenticating = 0;
 export async function POST(request: Request) {
+  if (authenticating >= 2)
+    return error("Sign-in is busy. Try again shortly.", 429);
+  authenticating++;
+  try {
+    return await signIn(request);
+  } catch (exception) {
+    console.error(
+      "Sign-in failed",
+      exception instanceof Error ? exception.name : "Unexpected error",
+    );
+    return error("Sign-in is temporarily unavailable.", 503);
+  } finally {
+    authenticating--;
+  }
+}
+
+async function signIn(request: Request) {
   if (!(await sameOrigin())) return error("Invalid origin", 403);
+  const invalid = checkBody(request, 4096);
+  if (invalid) return invalid;
   const data = await request.json().catch(() => null);
   const email = validEmail(data?.email);
   const denied = () => error("Invalid email or password", 401);

@@ -15,37 +15,35 @@ export async function readLedger(
   tx: Prisma.TransactionClient,
   projectId?: string,
 ) {
-  const [legacy, payments, repayments] = await Promise.all([
-    tx.contribution.findMany({
-      where: { expense: { deletedAt: null, projectId } },
-      include: {
-        person: true,
-        expense: {
-          include: {
-            payments: {
-              where: { deletedAt: null },
-              include: { fundingSource: true },
-            },
+  const legacy = await tx.contribution.findMany({
+    where: { expense: { deletedAt: null, projectId } },
+    include: {
+      person: true,
+      expense: {
+        include: {
+          payments: {
+            where: { deletedAt: null },
+            include: { fundingSource: true },
           },
         },
       },
-    }),
-    tx.expensePayment.findMany({
-      where: {
-        deletedAt: null,
-        expense: { deletedAt: null, projectId },
-        fundingSource: { type: "CONTRIBUTOR" },
-      },
-      include: {
-        fundingSource: { include: { person: true } },
-        expense: { select: { title: true } },
-      },
-    }),
-    tx.loanPayment.findMany({
-      where: { loan: { projectId } },
-      include: { person: true, loan: true },
-    }),
-  ]);
+    },
+  });
+  const payments = await tx.expensePayment.findMany({
+    where: {
+      deletedAt: null,
+      expense: { deletedAt: null, projectId },
+      fundingSource: { type: "CONTRIBUTOR" },
+    },
+    include: {
+      fundingSource: { include: { person: true } },
+      expense: { select: { title: true } },
+    },
+  });
+  const repayments = await tx.loanPayment.findMany({
+    where: { loan: { projectId } },
+    include: { person: true, loan: true },
+  });
   const claimed = new Set(legacy.map((c) => c.reconciledPaymentId));
   const pending = legacy
     .filter((c) => !c.reconciledPaymentId)

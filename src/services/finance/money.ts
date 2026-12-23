@@ -42,7 +42,10 @@ export function plain<T>(value: T): Plain<T> {
 export function failure(error: unknown) {
   if (error instanceof InvalidEntry)
     return Response.json({ message: error.message }, { status: 400 });
-  console.error("Ledger write failed", error);
+  console.error(
+    "Ledger write failed",
+    error instanceof Error ? error.name : "Unexpected error",
+  );
   return Response.json(
     { message: "Unable to save. Refresh and check the record." },
     { status: 500 },

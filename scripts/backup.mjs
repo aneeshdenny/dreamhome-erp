@@ -2,6 +2,8 @@ import "dotenv/config";
 import { execFileSync } from "node:child_process";
 import {
   mkdirSync,
+  realpathSync,
+  lstatSync,
   readdirSync,
   renameSync,
   statSync,
@@ -13,16 +15,29 @@ import { createHash, randomUUID } from "node:crypto";
 process.umask(0o077);
 const url = new URL(process.env.DATABASE_URL);
 const root = resolve(process.env.BACKUP_DIR || ".backups");
-if ((root + sep).startsWith(resolve("public") + sep))
-  throw Error("Choose private backup storage");
+const webRoot = realpathSync("public");
+function checkPrivate(directory) {
+  for (const publicPath of [resolve("public"), webRoot]) {
+    if ((directory + sep).startsWith(publicPath + sep))
+      throw Error("Choose private backup storage");
+  }
+}
+checkPrivate(root);
+mkdirSync(root, { recursive: true, mode: 0o700 });
+const privateRoot = realpathSync(root);
+checkPrivate(privateRoot);
 const database = decodeURIComponent(url.pathname.slice(1));
 const scope = createHash("sha256")
   .update(url.host + "/" + database)
   .digest("hex")
   .slice(0, 16);
-const dir = join(root, scope);
+const dir = join(privateRoot, scope);
 mkdirSync(dir, { recursive: true, mode: 0o700 });
-const files = readdirSync(dir)
+if (!lstatSync(dir).isDirectory() || realpathSync(dir) !== dir)
+  throw Error("Backup folder must be a private directory");
+const files = readdirSync(dir, { withFileTypes: true })
+  .filter((entry) => entry.isFile())
+  .map((entry) => entry.name)
   .filter((f) => /^dreamhome-\d{13}\.dump$/.test(f))
   .sort()
   .reverse();
